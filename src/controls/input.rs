@@ -30,6 +30,13 @@ use hydrolysis_style::theme::{
     Chrome, CornerShape, Corners, FocusIndicator, PressFeedback, StateLayer, Surface,
 };
 use nami::Computed;
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+use waterui_controls::ControlSize;
 use waterui_core::Environment;
 #[cfg(any(
     feature = "text-field",
@@ -46,6 +53,13 @@ use waterui_interaction::interaction::InteractionState;
     feature = "color-picker"
 ))]
 use waterui_interaction::interaction::StateValue;
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+use waterui_text::font::Font;
 
 use crate::color::{OnSurface, OnSurfaceVariant, Primary, SurfaceContainerHighest};
 use crate::controls::button::disabled_paint;
@@ -56,21 +70,17 @@ use crate::controls::button::disabled_paint;
     feature = "color-picker"
 ))]
 use crate::controls::button::solid_paint;
+use crate::dimensions::{
+    INPUT_FILLED_ACTIVE_INDICATOR_HEIGHT, INPUT_FILLED_CONTAINER_TOP_RADIUS,
+    INPUT_FILLED_DISABLED_CONTAINER_OPACITY, INPUT_FILLED_FOCUS_ACTIVE_INDICATOR_HEIGHT,
+};
 #[cfg(any(
     feature = "text-field",
     feature = "secure-field",
     feature = "date-picker",
     feature = "color-picker"
 ))]
-use crate::dimensions::{
-    INPUT_FIELD_HORIZONTAL_INSET, INPUT_FIELD_MIN_HEIGHT, INPUT_FIELD_MIN_WIDTH,
-    INPUT_FIELD_VERTICAL_INSET, INPUT_LABEL_FLOAT_SCALE, INPUT_LABEL_FLOAT_TOP, INPUT_LABEL_HEIGHT,
-    INPUT_SELECTION_OPACITY,
-};
-use crate::dimensions::{
-    INPUT_FILLED_ACTIVE_INDICATOR_HEIGHT, INPUT_FILLED_CONTAINER_TOP_RADIUS,
-    INPUT_FILLED_DISABLED_CONTAINER_OPACITY, INPUT_FILLED_FOCUS_ACTIVE_INDICATOR_HEIGHT,
-};
+use crate::dimensions::{INPUT_SELECTION_OPACITY, InputFieldSizeTokens, input_field_size_tokens};
 use crate::semantics::gather;
 use crate::theme::colors::DISABLED_CONTENT_OPACITY;
 use crate::theme::motion;
@@ -90,42 +100,56 @@ use crate::theme::typography;
     feature = "date-picker",
     feature = "color-picker"
 ))]
-pub fn look(_spec: &TextFieldSpec, env: &Environment) -> TextFieldLook {
+pub fn look(spec: &TextFieldSpec, env: &Environment) -> TextFieldLook {
+    let tokens = input_field_size_tokens(spec.size());
+    let font = field_font(spec.size());
     TextFieldLook::new(
         container(env),
-        metrics(),
+        metrics_for(tokens),
         FloatingLabel::new(
-            Label::new()
-                .font(typography::body_large())
-                .color(label_color()),
+            Label::new().font(font.clone()).color(label_color()),
             motion::text_field_label(),
         )
-        .scale(INPUT_LABEL_FLOAT_SCALE)
-        .top(INPUT_LABEL_FLOAT_TOP),
+        .scale(tokens.label_float_scale)
+        .top(tokens.label_float_top),
         Caret::new(solid_paint(Primary, env), motion::text_caret()),
         selection(env),
     )
     .active_indicator(active_indicator(env))
-    .placeholder(placeholder())
-    .value(value())
+    .placeholder(placeholder(font.clone()))
+    .value(value(font))
 }
 
-/// The measures of the field: at least 280 wide
-/// (`TextFieldDefaults.MinWidth`) and 56 tall, inset 16 by 8, with the
-/// floated label's 16 line (`body-small`) reserved above the text.
+/// Input, placeholder, and resting-label font for `size`.
 #[cfg(any(
     feature = "text-field",
     feature = "secure-field",
     feature = "date-picker",
     feature = "color-picker"
 ))]
-const fn metrics() -> InputFieldMetrics {
+fn field_font(size: ControlSize) -> Font {
+    match size {
+        ControlSize::ExtraSmall => typography::body_medium(),
+        ControlSize::Large => typography::title_large(),
+        ControlSize::ExtraLarge => typography::headline_small(),
+        _ => typography::body_large(),
+    }
+}
+
+/// The measures of the field for `tokens`.
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+const fn metrics_for(tokens: InputFieldSizeTokens) -> InputFieldMetrics {
     InputFieldMetrics::new(
-        INPUT_LABEL_HEIGHT,
-        INPUT_FIELD_MIN_WIDTH,
-        INPUT_FIELD_MIN_HEIGHT,
-        INPUT_FIELD_HORIZONTAL_INSET,
-        INPUT_FIELD_VERTICAL_INSET,
+        tokens.label_height,
+        tokens.min_width,
+        tokens.min_height,
+        tokens.horizontal_inset,
+        tokens.vertical_inset,
     )
 }
 
@@ -252,7 +276,7 @@ fn label_color() -> StateValue<Color> {
         .when(InteractionState::FOCUSED, Color::from(Primary))
 }
 
-/// The placeholder: `body-large` in `on-surface-variant`, on-surface at 38%
+/// The placeholder in `font` over `on-surface-variant`, on-surface at 38%
 /// while disabled
 /// (`md.comp.filled-text-field.{input-text.placeholder,disabled.input-text}.*`).
 #[cfg(any(
@@ -261,16 +285,16 @@ fn label_color() -> StateValue<Color> {
     feature = "date-picker",
     feature = "color-picker"
 ))]
-fn placeholder() -> Label {
-    Label::new().font(typography::body_large()).color(
-        StateValue::new(Color::from(OnSurfaceVariant)).when(
+fn placeholder(font: Font) -> Label {
+    Label::new()
+        .font(font)
+        .color(StateValue::new(Color::from(OnSurfaceVariant)).when(
             InteractionState::DISABLED,
             Color::from(OnSurface.with_opacity(DISABLED_CONTENT_OPACITY)),
-        ),
-    )
+        ))
 }
 
-/// The typed value: `body-large` (`md.comp.filled-text-field.input-text.type`)
+/// The typed value in `font` (`md.comp.filled-text-field.input-text.type`)
 /// in `on-surface` (`input-text.color`), on-surface at 38% while disabled
 /// (`md.comp.filled-text-field.disabled.input-text.{color,opacity}`).
 #[cfg(any(
@@ -279,9 +303,9 @@ fn placeholder() -> Label {
     feature = "date-picker",
     feature = "color-picker"
 ))]
-fn value() -> Label {
+fn value(font: Font) -> Label {
     Label::new()
-        .font(typography::body_large())
+        .font(font)
         .color(StateValue::new(Color::from(OnSurface)).when(
             InteractionState::DISABLED,
             Color::from(OnSurface.with_opacity(DISABLED_CONTENT_OPACITY)),
@@ -302,12 +326,12 @@ fn selection(env: &Environment) -> Driven<hydrolysis_style::draw::Paint> {
 #[cfg(test)]
 mod tests {
     use super::{
-        container_radii, indicator_color, indicator_colors, indicator_height, look, metrics,
+        container_radii, indicator_color, indicator_colors, indicator_height, look, metrics_for,
     };
     use crate::MaterialColorScheme;
     use crate::dimensions::{
         INPUT_FIELD_HORIZONTAL_INSET, INPUT_FIELD_MIN_HEIGHT, INPUT_FIELD_MIN_WIDTH,
-        INPUT_FIELD_VERTICAL_INSET, INPUT_FILLED_ACTIVE_INDICATOR_HEIGHT,
+        INPUT_FIELD_SMALL, INPUT_FIELD_VERTICAL_INSET, INPUT_FILLED_ACTIVE_INDICATOR_HEIGHT,
         INPUT_FILLED_CONTAINER_TOP_RADIUS, INPUT_FILLED_FOCUS_ACTIVE_INDICATOR_HEIGHT,
         INPUT_LABEL_FLOAT_SCALE, INPUT_LABEL_HEIGHT,
     };
@@ -345,7 +369,7 @@ mod tests {
 
     #[test]
     fn filled_text_field_metrics_match_compose_filled_text_field_tokens() {
-        let metrics = metrics();
+        let metrics = metrics_for(INPUT_FIELD_SMALL);
 
         assert_eq!(metrics.label_height, INPUT_LABEL_HEIGHT);
         assert_eq!(metrics.min_height, INPUT_FIELD_MIN_HEIGHT);
@@ -359,6 +383,59 @@ mod tests {
         assert_eq!(INPUT_FIELD_VERTICAL_INSET, 8.0);
         assert_eq!(INPUT_FILLED_ACTIVE_INDICATOR_HEIGHT, 1.0);
         assert_eq!(field_look().metrics().min_height, metrics.min_height);
+    }
+
+    #[test]
+    fn filled_text_field_scales_metrics_and_typography_with_control_size() {
+        use waterui_controls::ControlSize;
+
+        let env = env();
+        let sizes = [
+            ControlSize::ExtraSmall,
+            ControlSize::Small,
+            ControlSize::Medium,
+            ControlSize::Large,
+            ControlSize::ExtraLarge,
+        ];
+        let looks: Vec<_> = sizes
+            .into_iter()
+            .map(|size| {
+                let spec = TextFieldSpec::new(LayoutDirection::LeftToRight, SpecTint::default())
+                    .with_size(size);
+                look(&spec, &env)
+            })
+            .collect();
+
+        for pair in looks.windows(2) {
+            let smaller = pair[0].metrics();
+            let larger = pair[1].metrics();
+            assert!(larger.min_height > smaller.min_height);
+            assert!(larger.min_width > smaller.min_width);
+            assert!(larger.horizontal_inset > smaller.horizontal_inset);
+            assert!(larger.vertical_inset > smaller.vertical_inset);
+            assert!(larger.label_height > smaller.label_height);
+
+            let small_font = pair[0]
+                .get_value()
+                .and_then(Label::get_font)
+                .expect("value has font")
+                .target(&inputs(InteractionState::empty()))
+                .resolve(&env)
+                .snapshot();
+            let large_font = pair[1]
+                .get_value()
+                .and_then(Label::get_font)
+                .expect("value has font")
+                .target(&inputs(InteractionState::empty()))
+                .resolve(&env)
+                .snapshot();
+            assert!(large_font.size() >= small_font.size());
+        }
+        assert_eq!(looks[0].metrics().min_height, 44.0);
+        assert_eq!(looks[1].metrics().min_height, 56.0);
+        assert_eq!(looks[2].metrics().min_height, 64.0);
+        assert_eq!(looks[3].metrics().min_height, 76.0);
+        assert_eq!(looks[4].metrics().min_height, 88.0);
     }
 
     /// `md.comp.filled-text-field.container.shape` is rounded on top only.

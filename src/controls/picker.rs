@@ -14,18 +14,42 @@ use hydrolysis_style::draw::{Draw as _, Paint};
 use hydrolysis_style::theme::{
     Chrome, Custom, Driven, Inputs, Label, MenuPickerLayout, MenuPickerLook, PickerSpec,
 };
+#[cfg(feature = "picker")]
+use hydrolysis_style::theme::{
+    CornerShape, FocusIndicator, PressFeedback, StateLayer, Surface, WheelPickerLayout,
+    WheelPickerLook,
+};
+#[cfg(feature = "picker")]
+use waterui_controls::ControlSize;
 use waterui_core::Environment;
 use waterui_graphics::color::Color;
+#[cfg(feature = "picker")]
+use waterui_interaction::interaction::{InteractionState, StateValue};
 
+#[cfg(feature = "picker")]
+use crate::color::{OnSecondaryContainer, OutlineVariant, SecondaryContainer, SurfaceContainer};
 use crate::color::{OnSurface, OnSurfaceVariant};
 use crate::controls::button::disabled_paint;
+#[cfg(feature = "picker")]
+use crate::controls::button::outline;
 use crate::controls::input::{self, IndicatorColors};
 use crate::dimensions::{
     PICKER_CHEVRON_HALF_HEIGHT, PICKER_CHEVRON_HALF_WIDTH, PICKER_CHEVRON_STROKE_WIDTH,
     PICKER_HORIZONTAL_INSET, PICKER_INDICATOR_SPACE, PICKER_LABEL_SPACING, PICKER_MENU_MIN_WIDTH,
     PICKER_MENU_POPUP_TOP_SPACING, PICKER_MIN_HEIGHT, PICKER_VERTICAL_INSET,
 };
+#[cfg(feature = "picker")]
+use crate::dimensions::{
+    PICKER_WHEEL_HIGHLIGHT_INSET, PICKER_WHEEL_VISIBLE_ROWS, SHAPE_CORNER_MEDIUM,
+    SHAPE_CORNER_SMALL, wheel_picker_size_tokens,
+};
+#[cfg(feature = "picker")]
+use crate::semantics::focus_indicator;
+#[cfg(feature = "picker")]
+use crate::theme::colors::DISABLED_CONTAINER_OPACITY;
 use crate::theme::colors::DISABLED_CONTENT_OPACITY;
+#[cfg(feature = "picker")]
+use crate::theme::motion::{self, HOVER_STATE_LAYER_OPACITY};
 use crate::theme::typography;
 
 /// The look of a menu picker's field in `spec`.
@@ -37,6 +61,81 @@ pub fn look(_spec: &PickerSpec, env: &Environment) -> MenuPickerLook {
         Label::new()
             .font(typography::body_large())
             .color(Color::from(OnSurface)),
+    )
+}
+
+/// The Material 3 look of a wheel picker drum in `spec`.
+///
+/// The drum container is a `surface-container` surface on `corner-medium`
+/// (12dp) with a 1dp `outline-variant` border, subtle hover state layer, and
+/// M3 focus indicator; the centered selection band is a `secondary-container`
+/// pill on concentric `corner-small` (8dp); row labels use Roboto typography
+/// scaled by `spec.size()`.
+#[cfg(feature = "picker")]
+pub fn wheel(spec: &PickerSpec, env: &Environment) -> WheelPickerLook {
+    let tokens = wheel_picker_size_tokens(spec.size());
+    let (selected_font, unselected_font) = match spec.size() {
+        ControlSize::ExtraSmall => (typography::label_medium(), typography::body_small()),
+        ControlSize::Small => (typography::label_large(), typography::body_medium()),
+        _ => (typography::title_medium(), typography::body_large()),
+    };
+    let drum_surface = Surface::new(
+        CornerShape::radius(SHAPE_CORNER_MEDIUM),
+        disabled_paint(
+            SurfaceContainer,
+            OnSurface.with_opacity(DISABLED_CONTAINER_OPACITY),
+            env,
+        ),
+    )
+    .border(outline(OutlineVariant, |_| 1.0, env));
+    let drum = Chrome::new(
+        drum_surface,
+        StateLayer::new(OnSurface).opacities(HOVER_STATE_LAYER_OPACITY, 0.0, 0.0, 0.0),
+        PressFeedback::new(),
+        focus_indicator(),
+        motion::chrome(),
+    )
+    .hit(motion::hit_region());
+    let band_surface = Surface::new(
+        CornerShape::radius(SHAPE_CORNER_SMALL),
+        disabled_paint(
+            SecondaryContainer,
+            OnSurface.with_opacity(DISABLED_CONTAINER_OPACITY),
+            env,
+        ),
+    );
+    let selection_band = Chrome::new(
+        band_surface,
+        StateLayer::new(Color::transparent()),
+        PressFeedback::new(),
+        FocusIndicator::Tint,
+        motion::chrome(),
+    )
+    .pointer_only();
+    let disabled_text = Color::from(OnSurface.with_opacity(DISABLED_CONTENT_OPACITY));
+    WheelPickerLook::new(
+        drum,
+        selection_band,
+        WheelPickerLayout {
+            min_width: tokens.min_width,
+            row_height: tokens.row_height,
+            visible_rows: PICKER_WHEEL_VISIBLE_ROWS,
+            horizontal_inset: tokens.horizontal_inset,
+            label_spacing: PICKER_LABEL_SPACING,
+            highlight_inset: PICKER_WHEEL_HIGHLIGHT_INSET,
+        },
+    )
+    .selected_label(
+        Label::new().font(selected_font).color(
+            StateValue::new(Color::from(OnSecondaryContainer))
+                .when(InteractionState::DISABLED, disabled_text.clone()),
+        ),
+    )
+    .unselected_label(
+        Label::new().font(unselected_font).color(
+            StateValue::new(Color::from(OnSurfaceVariant))
+                .when(InteractionState::DISABLED, disabled_text),
+        ),
     )
 }
 
@@ -256,5 +355,122 @@ mod tests {
             value_color,
             MaterialColorScheme::baseline_light().on_surface.working()
         );
+    }
+
+    #[cfg(feature = "picker")]
+    #[test]
+    fn wheel_picker_scales_layout_with_control_size() {
+        use super::wheel;
+
+        let env = env();
+        let sizes = [
+            ControlSize::ExtraSmall,
+            ControlSize::Small,
+            ControlSize::Medium,
+            ControlSize::Large,
+            ControlSize::ExtraLarge,
+        ];
+        let looks: Vec<_> = sizes
+            .into_iter()
+            .map(|size| {
+                let spec = PickerSpec::new(size, LayoutDirection::LeftToRight, SpecTint::default());
+                wheel(&spec, &env)
+            })
+            .collect();
+
+        for pair in looks.windows(2) {
+            assert!(pair[1].layout().row_height > pair[0].layout().row_height);
+            assert!(pair[1].layout().min_width > pair[0].layout().min_width);
+            assert!(pair[1].layout().horizontal_inset >= pair[0].layout().horizontal_inset);
+        }
+        assert_eq!(looks[2].layout().visible_rows, 5);
+        assert_eq!(looks[2].layout().highlight_inset, 4.0);
+    }
+
+    #[cfg(feature = "picker")]
+    #[test]
+    fn wheel_picker_uses_material_chrome_and_roboto_labels() {
+        use super::wheel;
+        use hydrolysis_style::theme::{Corners, Fill, FocusIndicator};
+
+        let env = env();
+        let colors = MaterialColorScheme::baseline_light();
+        let spec = PickerSpec::new(
+            ControlSize::Medium,
+            LayoutDirection::LeftToRight,
+            SpecTint::default(),
+        );
+        let medium = wheel(&spec, &env);
+        let rest = Inputs::at_rest(
+            Rect::new(0.0, 0.0, 184.0, 220.0),
+            InteractionState::empty(),
+            &(),
+        );
+
+        let drum = medium.drum();
+        assert_eq!(
+            drum.surface().shape().corners().target(&rest),
+            Corners::from(12.0)
+        );
+        let Fill::Paint(drum_fill) = drum.surface().fill() else {
+            panic!("Material3 wheel drum must fill with a paint");
+        };
+        assert_eq!(
+            drum_fill.target(&rest),
+            Paint::from(colors.surface_container.working())
+        );
+        let drum_border = drum
+            .surface()
+            .get_border()
+            .expect("Material3 wheel drum must carry an outline-variant border")
+            .target(&rest);
+        assert_eq!(drum_border.width, 1.0);
+        assert_eq!(
+            drum_border.paint,
+            Paint::from(colors.outline_variant.working())
+        );
+        assert!(matches!(drum.focus(), FocusIndicator::Ring { .. }));
+
+        let band = medium.selection_band();
+        assert_eq!(
+            band.surface().shape().corners().target(&rest),
+            Corners::from(8.0)
+        );
+        let Fill::Paint(band_fill) = band.surface().fill() else {
+            panic!("Material3 wheel selection band must fill with a paint");
+        };
+        assert_eq!(
+            band_fill.target(&rest),
+            Paint::from(colors.secondary_container.working())
+        );
+
+        for (label, expected_color) in [
+            (
+                medium.get_selected_label(),
+                colors.on_secondary_container.working(),
+            ),
+            (
+                medium.get_unselected_label(),
+                colors.on_surface_variant.working(),
+            ),
+        ] {
+            let font = label
+                .get_font()
+                .expect("wheel row must have Roboto font")
+                .target(&rest)
+                .resolve(&env)
+                .snapshot();
+            assert_eq!(
+                font.family().map(waterui_core::Str::as_str),
+                Some("Roboto, sans-serif")
+            );
+            let color = label
+                .get_color()
+                .expect("wheel row must have a colour")
+                .target(&rest)
+                .resolve(&env)
+                .snapshot();
+            assert_eq!(color, expected_color);
+        }
     }
 }

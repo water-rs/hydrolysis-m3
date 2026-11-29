@@ -351,9 +351,9 @@ fn a_second_field_in_a_navigation_stack_still_clears_the_keyboard(ui: UiBuilder)
             NavigationStack::new(NavigationView::new(
                 "Compose",
                 scroll(vstack((
-                    field("First", &first).size(350.0, 44.0),
+                    field("First", &first).width(350.0).height(44.0),
                     spacer().size(390.0, 400.0),
-                    field("Second", &second).size(350.0, 44.0),
+                    field("Second", &second).width(350.0).height(44.0),
                     spacer().size(390.0, 300.0),
                 ))),
             ))
@@ -687,7 +687,7 @@ fn a_scroll_surface_scrolls_the_focused_field_clear_of_the_keyboard(ui: UiBuilde
         .mount_offscreen(move || {
             scroll(vstack((
                 spacer().size(390.0, 560.0),
-                field("Message", &value).size(350.0, 44.0),
+                field("Message", &value).width(350.0).height(44.0),
                 spacer().size(390.0, 380.0),
             )))
         });
@@ -748,7 +748,7 @@ fn a_focused_field_clears_to_the_surface_frame_above_a_toolbar(ui: UiBuilder) {
             vstack((
                 scroll(vstack((
                     spacer().size(390.0, 560.0),
-                    field("Message", &value).size(350.0, 44.0),
+                    field("Message", &value).width(350.0).height(44.0),
                     spacer().size(390.0, 380.0),
                 ))),
                 card("toolbar").size(390.0, 56.0),
@@ -1051,7 +1051,7 @@ fn navigation_hosted_form_clears_the_focused_field(ui: UiBuilder, scale: f64) {
                 "Compose",
                 scroll(vstack((
                     spacer().size(390.0, 560.0),
-                    field("Message", &value).size(350.0, 44.0),
+                    field("Message", &value).width(350.0).height(44.0),
                     spacer().size(390.0, 380.0),
                 ))),
             )
@@ -1395,7 +1395,7 @@ fn a_keyboard_inset_change_clears_the_field_on_that_frame(ui: UiBuilder) {
         .mount_offscreen(move || {
             scroll(vstack((
                 spacer().size(390.0, 560.0),
-                field("Message", &value).size(350.0, 44.0),
+                field("Message", &value).width(350.0).height(44.0),
                 spacer().size(390.0, 380.0),
             )))
         });
@@ -1437,7 +1437,7 @@ fn a_field_in_a_nested_scroll_is_cleared_once(ui: UiBuilder) {
                 spacer().size(390.0, 430.0),
                 scroll(vstack((
                     spacer().size(350.0, 80.0),
-                    field("Message", &value).size(350.0, 44.0),
+                    field("Message", &value).width(350.0).height(44.0),
                     spacer().size(350.0, 300.0),
                 )))
                 .size(350.0, 200.0),
@@ -1548,7 +1548,7 @@ fn a_tab_bar_stays_docked_under_the_keyboard(ui: UiBuilder) {
                                 zstack((
                                     scroll(vstack((
                                         spacer().size(390.0, 560.0),
-                                        field("Message", &value).size(350.0, 44.0),
+                                        field("Message", &value).width(350.0).height(44.0),
                                         spacer().size(390.0, 380.0),
                                     )))
                                     .a11y_label("tab-page"),

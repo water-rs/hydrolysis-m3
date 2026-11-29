@@ -109,8 +109,8 @@ pub use hydrolysis_style::theme::{
 };
 #[cfg(feature = "list")]
 pub use hydrolysis_style::theme::{
-    ListDividerMetrics, ListLook, ListMetrics, ListRowMetrics, ListSectionMetrics, ListSpec,
-    ListTrailingControlMetrics,
+    ListDividerMetrics, ListLook, ListMetrics, ListRowMetrics, ListSectionMetrics,
+    ListSeparatorMode, ListSpec, ListStyleMetrics, ListTrailingControlMetrics,
 };
 #[cfg(feature = "menu")]
 pub use hydrolysis_style::theme::{MenuLook, MenuSpec};
@@ -122,7 +122,9 @@ pub use hydrolysis_style::theme::{
     TabItemLayout, TabsLook, TabsMetrics, TabsSpec,
 };
 #[cfg(feature = "picker")]
-pub use hydrolysis_style::theme::{RadioGroupLook, SegmentedLook, SegmentedSpec};
+pub use hydrolysis_style::theme::{
+    RadioGroupLook, SegmentedLook, SegmentedSpec, WheelPickerLayout, WheelPickerLook,
+};
 #[cfg(feature = "slider")]
 pub use hydrolysis_style::theme::{SliderLook, SliderSpec};
 #[cfg(feature = "stepper")]
@@ -557,6 +559,11 @@ impl WidgetTheme for Material3 {
     #[cfg(feature = "picker")]
     fn segmented_picker(&self, spec: &SegmentedSpec, env: &Environment) -> SegmentedLook {
         segmented::look(spec, env)
+    }
+
+    #[cfg(feature = "picker")]
+    fn wheel_picker(&self, spec: &PickerSpec, env: &Environment) -> WheelPickerLook {
+        picker::wheel(spec, env)
     }
 
     #[cfg(feature = "slider")]

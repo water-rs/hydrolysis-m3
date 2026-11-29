@@ -228,6 +228,96 @@ pub fn title_small() -> Font {
     Font::new(TitleSmall)
 }
 
+/// `md.sys.typescale.title-medium`: 16sp Medium Roboto on a 24sp line,
+/// matching the `Subheadline` slot installed by [`defaults`].
+#[derive(Debug, Clone, Copy)]
+#[cfg(feature = "picker")]
+pub struct TitleMedium;
+
+#[cfg(feature = "picker")]
+impl Resolvable for TitleMedium {
+    type Resolved = ResolvedFont;
+
+    fn resolve(&self, _env: &Environment) -> impl Signal<Output = Self::Resolved> {
+        Computed::constant(font(16.0, FontWeight::Medium, 24.0, 0.15))
+    }
+}
+
+#[cfg(feature = "picker")]
+pub fn title_medium() -> Font {
+    Font::new(TitleMedium)
+}
+
+/// `md.sys.typescale.title-large`: 22sp Regular Roboto on a 28sp line,
+/// matching the `Headline` slot installed by [`defaults`].
+#[derive(Debug, Clone, Copy)]
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+pub struct TitleLarge;
+
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+impl Resolvable for TitleLarge {
+    type Resolved = ResolvedFont;
+
+    fn resolve(&self, _env: &Environment) -> impl Signal<Output = Self::Resolved> {
+        Computed::constant(font(22.0, FontWeight::Normal, 28.0, 0.0))
+    }
+}
+
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+pub fn title_large() -> Font {
+    Font::new(TitleLarge)
+}
+
+/// `md.sys.typescale.headline-small`: 24sp Regular Roboto on a 32sp line,
+/// matching the `Title` slot installed by [`defaults`].
+#[derive(Debug, Clone, Copy)]
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+pub struct HeadlineSmall;
+
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+impl Resolvable for HeadlineSmall {
+    type Resolved = ResolvedFont;
+
+    fn resolve(&self, _env: &Environment) -> impl Signal<Output = Self::Resolved> {
+        Computed::constant(font(24.0, FontWeight::Normal, 32.0, 0.0))
+    }
+}
+
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+pub fn headline_small() -> Font {
+    Font::new(HeadlineSmall)
+}
+
 #[cfg(test)]
 mod tests {
     use super::{
