@@ -33,10 +33,10 @@ use crate::color::{
     Surface, SurfaceContainerHighest,
 };
 use crate::dimensions::{
-    TOGGLE_CHECKBOX_CONTAINER_SHAPE, TOGGLE_CHECKBOX_OUTLINE_WIDTH,
-    TOGGLE_CHECKBOX_SELECTED_SCALE_START, TOGGLE_CHECKBOX_SIZE, TOGGLE_LABEL_SPACING,
-    TOGGLE_SWITCH_HEIGHT, TOGGLE_SWITCH_ICON_SCALE_START, TOGGLE_SWITCH_ICON_SIZE,
-    TOGGLE_SWITCH_OUTLINE_WIDTH, TOGGLE_SWITCH_PRESSED_HANDLE_SIZE,
+    TOGGLE_CHECKBOX_CONTAINER_SHAPE, TOGGLE_CHECKBOX_INDETERMINATE_INSET_FRACTION,
+    TOGGLE_CHECKBOX_OUTLINE_WIDTH, TOGGLE_CHECKBOX_SELECTED_SCALE_START, TOGGLE_CHECKBOX_SIZE,
+    TOGGLE_LABEL_SPACING, TOGGLE_SWITCH_HEIGHT, TOGGLE_SWITCH_ICON_SCALE_START,
+    TOGGLE_SWITCH_ICON_SIZE, TOGGLE_SWITCH_OUTLINE_WIDTH, TOGGLE_SWITCH_PRESSED_HANDLE_SIZE,
     TOGGLE_SWITCH_SELECTED_HANDLE_SIZE, TOGGLE_SWITCH_THUMB_PADDING,
     TOGGLE_SWITCH_UNSELECTED_HANDLE_SIZE, TOGGLE_SWITCH_WIDTH,
 };
@@ -171,7 +171,17 @@ pub fn checkbox(spec: &ToggleSpec, env: &Environment) -> CheckboxLook {
     .part(checkbox_container(progress, &tint, env))
     .part(centered_state_layer(&tint, env))
     .part(centered_ripple(&tint, env));
-    CheckboxLook::new(control)
+    let mixed = ToggleControl::new(
+        Size::new(TOGGLE_CHECKBOX_SIZE, TOGGLE_CHECKBOX_SIZE),
+        toggle_motion(),
+    )
+    .label_spacing(TOGGLE_LABEL_SPACING)
+    .reach(STATE_LAYER_RADIUS)
+    .hit(motion::hit_region())
+    .part(checkbox_mixed_container(&tint, env))
+    .part(centered_state_layer(&tint, env))
+    .part(centered_ripple(&tint, env));
+    CheckboxLook::new(control).with_mixed(mixed)
 }
 
 /// The track: surface-container-highest to the tint, to the disabled
@@ -523,6 +533,60 @@ fn checkbox_container(progress: Progress, tint: &Color, env: &Environment) -> Co
     )
 }
 
+/// The Material `indeterminate_check_box` horizontal dash inside `bounds`.
+fn indeterminate_glyph_path(bounds: Rect) -> BezPath {
+    let inset = bounds.width() * TOGGLE_CHECKBOX_INDETERMINATE_INSET_FRACTION;
+    let mid_y = bounds.center().y;
+    BezPath::from_vec(vec![
+        PathEl::MoveTo(Point::new(bounds.x0 + inset, mid_y)),
+        PathEl::LineTo(Point::new(bounds.x1 - inset, mid_y)),
+    ])
+}
+
+/// The indeterminate container's fill and dash paints: `tint` with an
+/// `on-primary` dash, dropping to `on-surface` at 38% with a `surface` dash
+/// while disabled (`md.comp.checkbox.selected.*`).
+fn checkbox_mixed_paints(tint: &Color, env: &Environment) -> (Toggled<Paint>, Toggled<Paint>) {
+    let paint = |select: fn(&[WorkingColor; 4]) -> (WorkingColor, WorkingColor)| {
+        Driven::follow(
+            gather(
+                [
+                    tint.clone(),
+                    OnPrimary.into(),
+                    OnSurface.with_opacity(DISABLED_CONTENT_OPACITY).into(),
+                    Surface.into(),
+                ],
+                env,
+            ),
+            move |colors: &[WorkingColor; 4], inputs: &Inputs<'_, bool>| {
+                let (rest, dim) = select(colors);
+                Paint::from(if disabled(inputs) { dim } else { rest })
+            },
+        )
+    };
+    (
+        paint(|&[primary, _, dim, _]| (primary, dim)),
+        paint(|&[_, on_primary, _, surface]| (on_primary, surface)),
+    )
+}
+
+/// The Material 3 indeterminate checkbox container: a filled rounded box with
+/// a centred horizontal dash.
+fn checkbox_mixed_container(
+    tint: &Color,
+    env: &Environment,
+) -> Custom<bool, (Toggled<Paint>, Toggled<Paint>)> {
+    let (fill, dash) = checkbox_mixed_paints(tint, env);
+    Custom::new((fill, dash), |recorder, frame, (fill, dash)| {
+        recorder.fill(container_shape(frame), fill);
+        recorder.stroke(
+            indeterminate_glyph_path(frame),
+            Stroke::new(TOGGLE_CHECKBOX_OUTLINE_WIDTH),
+            dash,
+        );
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::{checkbox, icon_fade, switch};
@@ -826,5 +890,60 @@ mod tests {
         let (fill, check) = super::checkbox_paints(progress, &untinted(), &env);
         assert_eq!(fill.target(&at(&true, disabled, None)), dim);
         assert_eq!(check.target(&at(&true, disabled, None)), surface);
+    }
+
+    /// The checkbox look supplies a Material 3 mixed (indeterminate) control
+    /// with the same box size, hit region, and reach, painted in the tint with
+    /// an `on-primary` horizontal dash and using the disabled palette while
+    /// disabled.
+    #[test]
+    fn checkbox_provides_material_mixed_control() {
+        use crate::color::{OnPrimary, OnSurface, Surface};
+        use crate::theme::colors::DISABLED_CONTENT_OPACITY;
+        use hydrolysis_style::draw::kurbo::Shape as _;
+        use waterui_core::Signal as _;
+        use waterui_graphics::color::Color;
+
+        let env = env();
+        let look = checkbox(
+            &spec(ToggleStyle::Checkbox, LayoutDirection::LeftToRight),
+            &env,
+        );
+        let mixed = look
+            .mixed_control()
+            .expect("Material3 checkbox must supply a mixed control");
+        assert_eq!(mixed.size(), look.control().size());
+        assert_eq!(
+            mixed.get_label_spacing(),
+            look.control().get_label_spacing()
+        );
+        assert_eq!(mixed.get_reach(), look.control().get_reach());
+
+        let (fill, dash) = super::checkbox_mixed_paints(&untinted(), &env);
+        let rest = InteractionState::empty();
+        assert_close(
+            &fill.target(&at(&true, rest, None)),
+            &Paint::from(Color::from(Primary).resolve(&env).snapshot()),
+        );
+        assert_close(
+            &dash.target(&at(&true, rest, None)),
+            &Paint::from(Color::from(OnPrimary).resolve(&env).snapshot()),
+        );
+
+        let disabled = InteractionState::DISABLED;
+        let dim = Paint::from(
+            Color::from(OnSurface.with_opacity(DISABLED_CONTENT_OPACITY))
+                .resolve(&env)
+                .snapshot(),
+        );
+        let surface = Paint::from(Color::from(Surface).resolve(&env).snapshot());
+        assert_close(&fill.target(&at(&true, disabled, None)), &dim);
+        assert_close(&dash.target(&at(&true, disabled, None)), &surface);
+
+        let box_rect = Rect::new(0.0, 0.0, 18.0, 18.0);
+        let dash_bounds = super::indeterminate_glyph_path(box_rect).bounding_box();
+        assert!((dash_bounds.width() - 10.0).abs() < 1e-6);
+        assert!((dash_bounds.center().x - box_rect.center().x).abs() < 1e-6);
+        assert!((dash_bounds.center().y - box_rect.center().y).abs() < 1e-6);
     }
 }

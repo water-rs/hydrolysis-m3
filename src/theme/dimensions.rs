@@ -168,6 +168,12 @@ pub const TOGGLE_CHECKBOX_CONTAINER_SHAPE: f64 = 2.0;
 pub const TOGGLE_CHECKBOX_OUTLINE_WIDTH: f64 = 2.0;
 #[cfg(feature = "toggle")]
 pub const TOGGLE_CHECKBOX_SELECTED_SCALE_START: f64 = 0.6;
+/// Horizontal inset of the indeterminate checkbox dash as a fraction of the
+/// 18dp box width: on Material's 24dp icon grid (`indeterminate_check_box`),
+/// the 18dp box spans 3..21 and the 10dp bar spans 7..17, leaving 4dp on each
+/// side (`4 / 18 = 2 / 9`).
+#[cfg(feature = "toggle")]
+pub const TOGGLE_CHECKBOX_INDETERMINATE_INSET_FRACTION: f64 = 4.0 / 18.0;
 
 #[cfg(feature = "stepper")]
 pub const STEPPER_BUTTON_SIZE: f64 = 40.0;
@@ -181,6 +187,96 @@ pub const STEPPER_ICON_SIZE: f64 = 24.0;
 pub const STEPPER_INNER_CORNER_RADIUS: f64 = 8.0;
 #[cfg(feature = "stepper")]
 pub const STEPPER_PRESSED_INNER_CORNER_RADIUS: f64 = 4.0;
+
+/// The Material 3 Expressive connected-button-group size scale used by the
+/// stepper (`ConnectedButtonGroup*Tokens`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg(feature = "stepper")]
+pub struct StepperSizeTokens {
+    /// Width and height of each square stepper end.
+    pub button_size: f64,
+    /// Size of the `remove` / `add` icon inside each end.
+    pub icon_size: f64,
+    /// Seam gap between the decrement and increment ends.
+    pub spacing: f32,
+    /// Gap between the label and the stepper pair.
+    pub label_spacing: f32,
+    /// Resting radius of the seam-facing inner corners.
+    pub inner_corner_radius: f64,
+    /// Tightened radius of the seam-facing inner corners while pressed.
+    pub pressed_inner_corner_radius: f64,
+}
+
+#[cfg(feature = "stepper")]
+pub const STEPPER_EXTRA_SMALL: StepperSizeTokens = StepperSizeTokens {
+    button_size: 32.0,
+    icon_size: 20.0,
+    spacing: STEPPER_BUTTON_SPACING,
+    label_spacing: STEPPER_LABEL_SPACING,
+    inner_corner_radius: 4.0,
+    pressed_inner_corner_radius: 2.0,
+};
+
+#[cfg(feature = "stepper")]
+pub const STEPPER_SMALL: StepperSizeTokens = StepperSizeTokens {
+    button_size: STEPPER_BUTTON_SIZE,
+    icon_size: STEPPER_ICON_SIZE,
+    spacing: STEPPER_BUTTON_SPACING,
+    label_spacing: STEPPER_LABEL_SPACING,
+    inner_corner_radius: STEPPER_INNER_CORNER_RADIUS,
+    pressed_inner_corner_radius: STEPPER_PRESSED_INNER_CORNER_RADIUS,
+};
+
+#[cfg(feature = "stepper")]
+pub const STEPPER_MEDIUM: StepperSizeTokens = StepperSizeTokens {
+    button_size: 56.0,
+    icon_size: 24.0,
+    spacing: STEPPER_BUTTON_SPACING,
+    label_spacing: 10.0,
+    inner_corner_radius: 8.0,
+    pressed_inner_corner_radius: 4.0,
+};
+
+#[cfg(feature = "stepper")]
+pub const STEPPER_LARGE: StepperSizeTokens = StepperSizeTokens {
+    button_size: 96.0,
+    icon_size: 32.0,
+    spacing: STEPPER_BUTTON_SPACING,
+    label_spacing: 12.0,
+    inner_corner_radius: 16.0,
+    pressed_inner_corner_radius: 12.0,
+};
+
+#[cfg(feature = "stepper")]
+pub const STEPPER_EXTRA_LARGE: StepperSizeTokens = StepperSizeTokens {
+    button_size: 136.0,
+    icon_size: 40.0,
+    spacing: STEPPER_BUTTON_SPACING,
+    label_spacing: 16.0,
+    inner_corner_radius: 20.0,
+    pressed_inner_corner_radius: 16.0,
+};
+
+/// The stepper token set for `size`. A `ControlSize` this theme does not
+/// implement is a contract violation; a release build uses the medium set.
+#[must_use]
+#[cfg(feature = "stepper")]
+pub fn stepper_size_tokens(size: waterui_controls::ControlSize) -> StepperSizeTokens {
+    use waterui_controls::ControlSize;
+    match size {
+        ControlSize::ExtraSmall => STEPPER_EXTRA_SMALL,
+        ControlSize::Small => STEPPER_SMALL,
+        ControlSize::Medium => STEPPER_MEDIUM,
+        ControlSize::Large => STEPPER_LARGE,
+        ControlSize::ExtraLarge => STEPPER_EXTRA_LARGE,
+        _ => {
+            contract_violation!(
+                "hydrolysis-m3 does not implement ControlSize {size:?} for a stepper; using the medium token set"
+            );
+            STEPPER_MEDIUM
+        }
+    }
+}
 
 /// The floating label's line box: Material sets the floated label in Body
 /// Small, so the field reserves exactly that role's line height.
@@ -263,6 +359,143 @@ pub const INPUT_LABEL_FLOAT_SCALE: f64 = 12.0 / 16.0;
     feature = "color-picker"
 ))]
 pub const INPUT_LABEL_FLOAT_TOP: f32 = INPUT_FIELD_VERTICAL_INSET;
+
+/// The size-scaled layout tokens for Material 3 filled text fields.
+///
+/// `Small` is the baseline Material 3 filled text field (56dp tall, 280dp
+/// wide, 16×8dp inset, `body-large` resting label floating to `body-small`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+pub struct InputFieldSizeTokens {
+    /// Line box reserved above the input text for the floated label.
+    pub label_height: f32,
+    /// Minimum field width.
+    pub min_width: f32,
+    /// Minimum field height.
+    pub min_height: f32,
+    /// Horizontal content inset.
+    pub horizontal_inset: f32,
+    /// Vertical content inset.
+    pub vertical_inset: f32,
+    /// Distance from the container's top edge to the floated label band.
+    pub label_float_top: f32,
+    /// Scale applied to the resting label when floated.
+    pub label_float_scale: f64,
+}
+
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+pub const INPUT_FIELD_EXTRA_SMALL: InputFieldSizeTokens = InputFieldSizeTokens {
+    label_height: 14.0,
+    min_width: 200.0,
+    min_height: 44.0,
+    horizontal_inset: 12.0,
+    vertical_inset: 4.0,
+    label_float_top: 4.0,
+    // `label-small` (11sp) over `body-medium` (14sp).
+    label_float_scale: 11.0 / 14.0,
+};
+
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+pub const INPUT_FIELD_SMALL: InputFieldSizeTokens = InputFieldSizeTokens {
+    label_height: INPUT_LABEL_HEIGHT,
+    min_width: INPUT_FIELD_MIN_WIDTH,
+    min_height: INPUT_FIELD_MIN_HEIGHT,
+    horizontal_inset: INPUT_FIELD_HORIZONTAL_INSET,
+    vertical_inset: INPUT_FIELD_VERTICAL_INSET,
+    label_float_top: INPUT_LABEL_FLOAT_TOP,
+    label_float_scale: INPUT_LABEL_FLOAT_SCALE,
+};
+
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+pub const INPUT_FIELD_MEDIUM: InputFieldSizeTokens = InputFieldSizeTokens {
+    label_height: 18.0,
+    min_width: 320.0,
+    min_height: 64.0,
+    horizontal_inset: 20.0,
+    vertical_inset: 10.0,
+    label_float_top: 10.0,
+    label_float_scale: INPUT_LABEL_FLOAT_SCALE,
+};
+
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+pub const INPUT_FIELD_LARGE: InputFieldSizeTokens = InputFieldSizeTokens {
+    label_height: 20.0,
+    min_width: 360.0,
+    min_height: 76.0,
+    horizontal_inset: 24.0,
+    vertical_inset: 12.0,
+    label_float_top: 12.0,
+    // `body-medium` (14sp) over `title-large` (22sp).
+    label_float_scale: 14.0 / 22.0,
+};
+
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+pub const INPUT_FIELD_EXTRA_LARGE: InputFieldSizeTokens = InputFieldSizeTokens {
+    label_height: 22.0,
+    min_width: 400.0,
+    min_height: 88.0,
+    horizontal_inset: 28.0,
+    vertical_inset: 14.0,
+    label_float_top: 14.0,
+    // `body-large` (16sp) over `headline-small` (24sp).
+    label_float_scale: 16.0 / 24.0,
+};
+
+/// The filled text field token set for `size`. A `ControlSize` this theme does
+/// not implement is a contract violation; a release build uses the medium set.
+#[must_use]
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+pub fn input_field_size_tokens(size: waterui_controls::ControlSize) -> InputFieldSizeTokens {
+    use waterui_controls::ControlSize;
+    match size {
+        ControlSize::ExtraSmall => INPUT_FIELD_EXTRA_SMALL,
+        ControlSize::Small => INPUT_FIELD_SMALL,
+        ControlSize::Medium => INPUT_FIELD_MEDIUM,
+        ControlSize::Large => INPUT_FIELD_LARGE,
+        ControlSize::ExtraLarge => INPUT_FIELD_EXTRA_LARGE,
+        _ => {
+            contract_violation!(
+                "hydrolysis-m3 does not implement ControlSize {size:?} for a text field; using the medium token set"
+            );
+            INPUT_FIELD_MEDIUM
+        }
+    }
+}
 /// The opacity of the selection's `primary` highlight. Material 3 has no
 /// `md.comp` token for it; the value is the one this theme has always drawn.
 #[cfg(any(
@@ -363,6 +596,84 @@ pub const PICKER_SEGMENTED_HORIZONTAL_INSET: f64 = 12.0;
 pub const PICKER_SEGMENTED_CONTAINER_RADIUS: f64 = 20.0;
 #[cfg(feature = "picker")]
 pub const PICKER_SEGMENTED_OUTLINE_WIDTH: f32 = 1.0;
+
+/// Number of visible rows in a Material 3 wheel picker drum (odd so the active
+/// selection band centres cleanly).
+#[cfg(feature = "picker")]
+pub const PICKER_WHEEL_VISIBLE_ROWS: usize = 5;
+/// Horizontal inset of the centered selection band inside the wheel drum:
+/// 4dp inside a `SHAPE_CORNER_MEDIUM` (12dp) drum makes the `SHAPE_CORNER_SMALL`
+/// (8dp) highlight band concentric (`12 - 4 = 8`).
+#[cfg(feature = "picker")]
+pub const PICKER_WHEEL_HIGHLIGHT_INSET: f32 = 4.0;
+
+/// The `ControlSize`-scaled layout metrics for a Material 3 wheel picker drum.
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg(feature = "picker")]
+pub struct WheelPickerSizeTokens {
+    /// Minimum wheel drum width.
+    pub min_width: f32,
+    /// Height of a single item row.
+    pub row_height: f32,
+    /// Horizontal inset of row labels inside the drum.
+    pub horizontal_inset: f32,
+}
+
+#[cfg(feature = "picker")]
+pub const PICKER_WHEEL_EXTRA_SMALL: WheelPickerSizeTokens = WheelPickerSizeTokens {
+    min_width: 128.0,
+    row_height: 28.0,
+    horizontal_inset: 12.0,
+};
+
+#[cfg(feature = "picker")]
+pub const PICKER_WHEEL_SMALL: WheelPickerSizeTokens = WheelPickerSizeTokens {
+    min_width: 156.0,
+    row_height: 36.0,
+    horizontal_inset: 16.0,
+};
+
+#[cfg(feature = "picker")]
+pub const PICKER_WHEEL_MEDIUM: WheelPickerSizeTokens = WheelPickerSizeTokens {
+    min_width: 184.0,
+    row_height: 44.0,
+    horizontal_inset: 16.0,
+};
+
+#[cfg(feature = "picker")]
+pub const PICKER_WHEEL_LARGE: WheelPickerSizeTokens = WheelPickerSizeTokens {
+    min_width: 216.0,
+    row_height: 52.0,
+    horizontal_inset: 20.0,
+};
+
+#[cfg(feature = "picker")]
+pub const PICKER_WHEEL_EXTRA_LARGE: WheelPickerSizeTokens = WheelPickerSizeTokens {
+    min_width: 248.0,
+    row_height: 60.0,
+    horizontal_inset: 24.0,
+};
+
+/// The wheel picker token set for `size`. A `ControlSize` this theme does not
+/// implement is a contract violation; a release build uses the medium set.
+#[must_use]
+#[cfg(feature = "picker")]
+pub fn wheel_picker_size_tokens(size: waterui_controls::ControlSize) -> WheelPickerSizeTokens {
+    use waterui_controls::ControlSize;
+    match size {
+        ControlSize::ExtraSmall => PICKER_WHEEL_EXTRA_SMALL,
+        ControlSize::Small => PICKER_WHEEL_SMALL,
+        ControlSize::Medium => PICKER_WHEEL_MEDIUM,
+        ControlSize::Large => PICKER_WHEEL_LARGE,
+        ControlSize::ExtraLarge => PICKER_WHEEL_EXTRA_LARGE,
+        _ => {
+            contract_violation!(
+                "hydrolysis-m3 does not implement ControlSize {size:?} for a wheel picker; using the medium token set"
+            );
+            PICKER_WHEEL_MEDIUM
+        }
+    }
+}
 
 #[cfg(feature = "slider")]
 pub const SLIDER_HORIZONTAL_INSET: f32 = 20.0;
@@ -649,6 +960,36 @@ pub const LIST_SECTION_HEADER_HEIGHT: f32 = 48.0;
 /// supporting paragraph.
 #[cfg(feature = "list")]
 pub const LIST_SECTION_FOOTER_HEIGHT: f32 = 40.0;
+/// Inner horizontal margin for `ListStyle::Inset` rows and dividers.
+#[cfg(feature = "list")]
+pub const LIST_INSET_HORIZONTAL_INSET: f32 = 20.0;
+/// Section header height for `ListStyle::Inset`.
+#[cfg(feature = "list")]
+pub const LIST_INSET_SECTION_HEADER_HEIGHT: f32 = 44.0;
+/// Section footer height for `ListStyle::Inset`.
+#[cfg(feature = "list")]
+pub const LIST_INSET_SECTION_FOOTER_HEIGHT: f32 = 36.0;
+/// Section header height for `ListStyle::Grouped` and `ListStyle::InsetGrouped`.
+#[cfg(feature = "list")]
+pub const LIST_GROUPED_SECTION_HEADER_HEIGHT: f32 = 40.0;
+/// Section footer height for `ListStyle::Grouped` and `ListStyle::InsetGrouped`.
+#[cfg(feature = "list")]
+pub const LIST_GROUPED_SECTION_FOOTER_HEIGHT: f32 = 32.0;
+/// Compact one-line row height for `ListStyle::Sidebar` navigation lists.
+#[cfg(feature = "list")]
+pub const LIST_SIDEBAR_ROW_HEIGHT: f32 = 48.0;
+/// Vertical content inset for `ListStyle::Sidebar` rows.
+#[cfg(feature = "list")]
+pub const LIST_SIDEBAR_VERTICAL_INSET: f32 = 6.0;
+/// Horizontal divider inset for `ListStyle::Sidebar`.
+#[cfg(feature = "list")]
+pub const LIST_SIDEBAR_DIVIDER_INSET: f32 = 12.0;
+/// Section header height for `ListStyle::Sidebar`.
+#[cfg(feature = "list")]
+pub const LIST_SIDEBAR_SECTION_HEADER_HEIGHT: f32 = 40.0;
+/// Section footer height for `ListStyle::Sidebar`.
+#[cfg(feature = "list")]
+pub const LIST_SIDEBAR_SECTION_FOOTER_HEIGHT: f32 = 28.0;
 #[cfg(feature = "table")]
 pub const TABLE_MIN_COLUMN_WIDTH: f32 = 72.0;
 #[cfg(feature = "table")]

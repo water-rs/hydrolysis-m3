@@ -22,10 +22,7 @@ use waterui_interaction::interaction::InteractionState;
 
 use crate::color::{OnSurface, OnSurfaceVariant, SurfaceContainer};
 use crate::controls::button::{disabled_paint, interactive};
-use crate::dimensions::{
-    STEPPER_BUTTON_SIZE, STEPPER_BUTTON_SPACING, STEPPER_ICON_SIZE, STEPPER_INNER_CORNER_RADIUS,
-    STEPPER_LABEL_SPACING, STEPPER_PRESSED_INNER_CORNER_RADIUS,
-};
+use crate::dimensions::{StepperSizeTokens, stepper_size_tokens};
 use crate::icon_paths::{IconGrid, add, remove};
 use crate::theme::colors::{DISABLED_CONTAINER_OPACITY, DISABLED_CONTENT_OPACITY};
 use crate::theme::motion;
@@ -40,24 +37,35 @@ enum End {
 /// The look of a stepper in `spec`.
 ///
 /// The decrement end leads the pair, so a right-to-left layout puts it at
-/// the right, with its fully round corners on the right too.
+/// the right, with its fully round corners on the right too. Dimensions and
+/// corner radii follow `spec.size()`.
 pub fn look(spec: &StepperSpec, env: &Environment) -> StepperLook {
     let direction = spec.direction();
+    let tokens = stepper_size_tokens(spec.size());
     StepperLook::new(
-        end(End::Decrement, direction, env),
-        end(End::Increment, direction, env),
-        Size::new(STEPPER_BUTTON_SIZE, STEPPER_BUTTON_SIZE),
+        end(End::Decrement, direction, tokens, env),
+        end(End::Increment, direction, tokens, env),
+        Size::new(tokens.button_size, tokens.button_size),
     )
-    .spacing(STEPPER_BUTTON_SPACING)
-    .label_spacing(STEPPER_LABEL_SPACING)
+    .spacing(tokens.spacing)
+    .label_spacing(tokens.label_spacing)
 }
 
 /// One end's chrome: the `surface-container` container on the end's
 /// silhouette, its icon, and the `on-surface-variant` state layer, ripple
 /// and focus indicator.
-fn end(end: End, direction: LayoutDirection, env: &Environment) -> Chrome {
+fn end(
+    end: End,
+    direction: LayoutDirection,
+    tokens: StepperSizeTokens,
+    env: &Environment,
+) -> Chrome {
     let surface = Surface::new(
-        CornerShape::new(corners(outer_on_left(end, direction))),
+        CornerShape::new(corners(
+            outer_on_left(end, direction),
+            tokens.inner_corner_radius,
+            tokens.pressed_inner_corner_radius,
+        )),
         disabled_paint(
             SurfaceContainer,
             OnSurface.with_opacity(DISABLED_CONTAINER_OPACITY),
@@ -68,7 +76,7 @@ fn end(end: End, direction: LayoutDirection, env: &Environment) -> Chrome {
         // The two ends touch within two dp of each other, so a minimum touch
         // target around each would overlap its neighbour's.
         .hit(motion::hit_region().minimum(Size::ZERO))
-        .custom(icon(end, env))
+        .custom(icon(end, tokens.icon_size, env))
 }
 
 /// Whether the end's fully round corners are its left ones: the leading end
@@ -80,15 +88,15 @@ fn outer_on_left(end: End, direction: LayoutDirection) -> bool {
 /// The four corner radii for one end of the pair.
 ///
 /// The outer corners are `CornerFull`, which on a container of this height is
-/// half of it. The inner pair is `InnerCornerCornerSize`, tightening to
-/// `PressedInnerCornerCornerSize` while the end is held.
-fn corners(outer_on_left: bool) -> Driven<Corners> {
+/// half of it. The inner pair is `inner_radius`, tightening to
+/// `pressed_inner_radius` while the end is held.
+fn corners(outer_on_left: bool, inner_radius: f64, pressed_inner_radius: f64) -> Driven<Corners> {
     Driven::new(move |inputs: &Inputs<'_, ()>| {
         let outer = inputs.frame.height() / 2.0;
         let inner = if inputs.state.contains(InteractionState::PRESSED) {
-            STEPPER_PRESSED_INNER_CORNER_RADIUS
+            pressed_inner_radius
         } else {
-            STEPPER_INNER_CORNER_RADIUS
+            inner_radius
         }
         .min(outer);
         Corners::Radii(if outer_on_left {
@@ -100,7 +108,7 @@ fn corners(outer_on_left: bool) -> Driven<Corners> {
 }
 
 /// The end's icon: `on-surface-variant`, on-surface at 38% while disabled.
-fn icon(end: End, env: &Environment) -> Custom<(), (Driven<Paint>,)> {
+fn icon(end: End, icon_size: f64, env: &Environment) -> Custom<(), (Driven<Paint>,)> {
     Custom::new(
         (disabled_paint(
             OnSurfaceVariant,
@@ -108,14 +116,14 @@ fn icon(end: End, env: &Environment) -> Custom<(), (Driven<Paint>,)> {
             env,
         ),),
         move |recorder, frame, (paint,)| {
-            recorder.fill(glyph(end, frame), paint);
+            recorder.fill(glyph(end, frame, icon_size), paint);
         },
     )
 }
 
-/// The Material `remove` or `add` outline centred in `frame`.
-fn glyph(end: End, frame: Rect) -> BezPath {
-    let grid = IconGrid::centered(frame.center(), STEPPER_ICON_SIZE);
+/// The Material `remove` or `add` outline centred in `frame` at `icon_size`.
+fn glyph(end: End, frame: Rect, icon_size: f64) -> BezPath {
+    let grid = IconGrid::centered(frame.center(), icon_size);
     match end {
         End::Decrement => remove(grid),
         End::Increment => add(grid),
@@ -139,7 +147,13 @@ mod tests {
     const BOUNDS: Rect = Rect::new(0.0, 0.0, 40.0, 40.0);
 
     fn radii(outer_on_left: bool, state: InteractionState) -> RoundedRectRadii {
-        match corners(outer_on_left).target(&Inputs::at_rest(BOUNDS, state, &())) {
+        match corners(
+            outer_on_left,
+            STEPPER_INNER_CORNER_RADIUS,
+            STEPPER_PRESSED_INNER_CORNER_RADIUS,
+        )
+        .target(&Inputs::at_rest(BOUNDS, state, &()))
+        {
             Corners::Radii(radii) => radii,
             other => panic!("the end's corners are per-corner radii, got {other:?}"),
         }
@@ -212,9 +226,45 @@ mod tests {
     #[test]
     fn the_glyphs_are_centred_in_the_end() {
         for end in [End::Decrement, End::Increment] {
-            let bounds = glyph(end, BOUNDS).bounding_box();
+            let bounds = glyph(end, BOUNDS, STEPPER_ICON_SIZE).bounding_box();
             assert!((bounds.center().x - BOUNDS.center().x).abs() < 1e-6);
             assert!((bounds.center().y - BOUNDS.center().y).abs() < 1e-6);
         }
+    }
+
+    /// Every `ControlSize` scales the stepper monotonically across the
+    /// Material 3 Expressive connected-button-group scale.
+    #[test]
+    fn stepper_scales_monotonically_with_control_size() {
+        use waterui_controls::ControlSize;
+
+        let mut env = Environment::new();
+        crate::Material3::defaults().install_tokens(&mut env);
+        let sizes = [
+            ControlSize::ExtraSmall,
+            ControlSize::Small,
+            ControlSize::Medium,
+            ControlSize::Large,
+            ControlSize::ExtraLarge,
+        ];
+        let looks: Vec<_> = sizes
+            .into_iter()
+            .map(|size| {
+                let spec = StepperSpec::new(LayoutDirection::LeftToRight, SpecTint::default())
+                    .with_size(size);
+                look(&spec, &env)
+            })
+            .collect();
+
+        for pair in looks.windows(2) {
+            assert!(pair[1].button().width > pair[0].button().width);
+            assert!(pair[1].button().height > pair[0].button().height);
+            assert!(pair[1].get_label_spacing() >= pair[0].get_label_spacing());
+        }
+        assert_eq!(looks[0].button().height, 32.0);
+        assert_eq!(looks[1].button().height, 40.0);
+        assert_eq!(looks[2].button().height, 56.0);
+        assert_eq!(looks[3].button().height, 96.0);
+        assert_eq!(looks[4].button().height, 136.0);
     }
 }

@@ -48,21 +48,22 @@ fn hidden_label_prompt_field() -> impl View {
     field("Search chats", &value)
         .hide_label()
         .prompt("Search chats")
-        .size(280.0, 56.0)
+        .width(280.0)
+        .height(56.0)
 }
 
 /// A filled field with a visible label: the resting position the prompt
 /// case must match.
 fn labeled_field() -> impl View {
     let value = Binding::new(Str::from(""));
-    field("Search chats", &value).size(280.0, 56.0)
+    field("Search chats", &value).width(280.0).height(56.0)
 }
 
 /// A filled field with neither a visible label nor a prompt: M3 centres the
 /// input text vertically in the container.
 fn label_less_field() -> impl View {
     let value = Binding::new(Str::from(""));
-    field("", &value).hide_label().size(280.0, 56.0)
+    field("", &value).hide_label().width(280.0).height(56.0)
 }
 
 /// Contiguous bands of text-ink rows inside the field's container, in
