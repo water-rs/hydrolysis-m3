@@ -94,7 +94,7 @@ pub use hydrolysis_style::theme::{
     BadgeLook, BadgeMetrics, ButtonLook, ButtonSpec, CardLayout, CardLook, CodeLook, CodeMetrics,
     DialogLook, FloatingElevation, FloatingLook, FloatingOverride, FloatingStyle, IndicatorLook,
     InteractionFocusBinding, LinearProgressLook, ModalInteraction, ProgressSpec,
-    ScrollIndicatorLook, SheetLook, SnackbarLook, WidgetTheme,
+    ScrollIndicatorLook, SheetLook, SnackbarLook, TooltipLook, WidgetTheme,
 };
 #[cfg(feature = "toggle")]
 pub use hydrolysis_style::theme::{CheckboxLook, SwitchLook, ToggleSpec};
@@ -611,6 +611,10 @@ impl WidgetTheme for Material3 {
 
     fn snackbar(&self, env: &Environment) -> SnackbarLook {
         snackbar::look(env)
+    }
+
+    fn tooltip(&self, env: &Environment) -> TooltipLook {
+        tooltip::look(env)
     }
 
     fn dialog(&self, env: &Environment) -> DialogLook {

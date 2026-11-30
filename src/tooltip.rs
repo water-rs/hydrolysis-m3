@@ -6,7 +6,7 @@ use waterui_core::OneOf2;
 
 use crate::view_ext::ViewExt as _;
 use executor_core::spawn_local;
-use hydrolysis_style::theme::InteractionFocusBinding;
+use hydrolysis_style::theme::{InteractionFocusBinding, TooltipLook};
 use nami::Binding;
 use nami::{Signal, SignalExt as _, binding};
 use native_executor::sleep;
@@ -26,6 +26,8 @@ use crate::semantics::{interaction_chrome_radius, label_plain_text};
 use crate::theme::{motion, typography};
 
 const PLAIN_TOOLTIP_CONTAINER_HEIGHT: f32 = 24.0;
+const PLAIN_TOOLTIP_MIN_WIDTH: f32 = 28.0;
+const PLAIN_TOOLTIP_MAX_WIDTH: f32 = 320.0;
 const PLAIN_TOOLTIP_CONTAINER_SHAPE: f32 = 4.0;
 const PLAIN_TOOLTIP_TOP_SPACE: f32 = 4.0;
 const PLAIN_TOOLTIP_BOTTOM_SPACE: f32 = 4.0;
@@ -49,6 +51,30 @@ const TOOLTIP_ANCHOR_GAP: f32 = 4.0;
 const TOOLTIP_WINDOW_MARGIN: f32 = 2.0;
 /// How long a non-persistent tooltip stays visible after a long-press.
 const TOOLTIP_DISMISS_DURATION: Duration = Duration::from_millis(1500);
+
+/// Material Design 3 plain-tooltip look supplied through [`crate::WidgetTheme::tooltip`].
+#[must_use]
+pub(crate) fn look(_env: &Environment) -> TooltipLook {
+    TooltipLook {
+        container_color: InverseSurface.into(),
+        text_color: InverseOnSurface.into(),
+        font: typography::body_small(),
+        padding: EdgeInsets::new(
+            PLAIN_TOOLTIP_TOP_SPACE,
+            PLAIN_TOOLTIP_LEADING_SPACE,
+            PLAIN_TOOLTIP_BOTTOM_SPACE,
+            PLAIN_TOOLTIP_TRAILING_SPACE,
+        ),
+        min_width: PLAIN_TOOLTIP_MIN_WIDTH,
+        max_width: PLAIN_TOOLTIP_MAX_WIDTH,
+        min_height: PLAIN_TOOLTIP_CONTAINER_HEIGHT,
+        corner_radius: PLAIN_TOOLTIP_CONTAINER_SHAPE,
+        anchor_gap: TOOLTIP_ANCHOR_GAP,
+        window_margin: TOOLTIP_WINDOW_MARGIN,
+        dismiss_duration: TOOLTIP_DISMISS_DURATION,
+        animation: motion::tooltip(),
+    }
+}
 
 /// A tooltip attached to the target that owns its hover interaction.
 pub struct TooltipAnchor<Target, Popup> {
@@ -311,8 +337,8 @@ impl<S: LabelKind> View for PlainTooltip<S> {
                 PLAIN_TOOLTIP_TRAILING_SPACE,
             ))
             .background(RoundedRectangle::new(PLAIN_TOOLTIP_CONTAINER_SHAPE).fill(InverseSurface))
-            .min_width(28.0)
-            .max_width(320.0)
+            .min_width(PLAIN_TOOLTIP_MIN_WIDTH)
+            .max_width(PLAIN_TOOLTIP_MAX_WIDTH)
             .min_height(PLAIN_TOOLTIP_CONTAINER_HEIGHT)
             .a11y_label(self.accessibility_label)
             .a11y_role(AccessibilityRole::Group)
@@ -530,5 +556,20 @@ mod tests {
         assert_eq!(RICH_TOOLTIP_CONTAINER_SHAPE, 12.0);
         assert_eq!(RICH_TOOLTIP_MAX_WIDTH, 312.0);
         assert_eq!(RICH_TOOLTIP_HORIZONTAL_PADDING, 16.0);
+    }
+
+    #[test]
+    fn widget_theme_tooltip_look_matches_plain_tooltip_tokens() {
+        use crate::{Material3, WidgetTheme as _};
+
+        let env = waterui_core::Environment::new();
+        let look = Material3::defaults().tooltip(&env);
+        assert_eq!(look.min_height, PLAIN_TOOLTIP_CONTAINER_HEIGHT);
+        assert_eq!(look.corner_radius, PLAIN_TOOLTIP_CONTAINER_SHAPE);
+        assert_eq!(look.padding.top(), PLAIN_TOOLTIP_TOP_SPACE);
+        assert_eq!(look.padding.leading(), PLAIN_TOOLTIP_LEADING_SPACE);
+        assert_eq!(look.anchor_gap, TOOLTIP_ANCHOR_GAP);
+        assert_eq!(look.window_margin, TOOLTIP_WINDOW_MARGIN);
+        assert_eq!(look.dismiss_duration, TOOLTIP_DISMISS_DURATION);
     }
 }
