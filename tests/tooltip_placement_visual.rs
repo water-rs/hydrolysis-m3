@@ -117,3 +117,19 @@ fn tooltip_tab_strip_captures() {
         app.capture_snapshot("tooltip-placement", format!("tab-strip-{scheme}"), "after");
     }
 }
+
+#[test]
+fn standard_tooltip_modifier_presents_under_material3() {
+    let mut app = mount(Material3::defaults(), || {
+        vstack((button("+").action(|| {}).tooltip(PLAIN_LABEL), spacer()))
+    });
+    assert!(!app.query().label(PLAIN_LABEL).exists());
+
+    app.query().role(Role::BUTTON).label("+").hover();
+    app.pump_for(Duration::from_millis(250));
+    assert!(app.query().label(PLAIN_LABEL).exists());
+
+    app.hover_at(160.0, 160.0);
+    app.pump_for(Duration::from_millis(300));
+    assert!(!app.query().label(PLAIN_LABEL).exists());
+}
