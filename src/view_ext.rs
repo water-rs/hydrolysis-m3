@@ -14,7 +14,7 @@ use waterui_controls::{
     theme,
 };
 use waterui_core::{
-    Angle, IntoSignalF32, Metadata, Str, View,
+    Angle, Metadata, Str, View,
     env::Installed,
     handler::{EventHandler, Handler},
     plugin::Plugin,
@@ -38,6 +38,7 @@ use waterui_shape::{
     filter::Opacity,
     style::{Anchor, Offset, Rotation, Scale, Shadow},
 };
+use waterui_signal::IntoSignalF32;
 
 pub trait ViewExt: View + Sized {
     fn opacity(self, amount: impl IntoSignalF32) -> Metadata<Opacity, Self> {
