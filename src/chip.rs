@@ -6,11 +6,12 @@ use core::marker::PhantomData;
 use nami::Binding;
 use nami::SignalExt as _;
 use waterui_accessibility::{AccessibilityChildren, AccessibilityRole, AccessibilityState};
+use waterui_animation::Angle;
 use waterui_controls::label::{IntoLabel, Label, LabelKind};
 use waterui_core::handler::{
     ExtractionError, Handler, ReportExtraction as _, SharedAction, boxed_action,
 };
-use waterui_core::{Angle, Environment, Str, View};
+use waterui_core::{Environment, Str, View};
 use waterui_graphics::color::Color;
 use waterui_layout::frame::Frame;
 use waterui_layout::padding::EdgeInsets;

@@ -19,9 +19,9 @@ use hydrolysis_style::theme::TextCaretMotion;
 use hydrolysis_style::theme::{HitRegion, Motion, Ripple, Transition, ValueMotion};
 use nami::watcher::Context;
 use nami::{Computed, Signal};
-use waterui_core::animation::Animation;
+use waterui_animation::animation::Animation;
 #[cfg(feature = "navigation")]
-use waterui_core::easing::EasingCurve;
+use waterui_animation::easing::EasingCurve;
 
 use super::dimensions::MINIMUM_TOUCH_TARGET;
 #[cfg(feature = "navigation")]
@@ -376,9 +376,9 @@ mod tests {
     use nami::{Binding, Signal, SignalExt as _};
     use std::cell::RefCell;
     use std::rc::Rc;
-    use waterui_core::animation::Animation;
+    use waterui_animation::animation::Animation;
     #[cfg(feature = "navigation")]
-    use waterui_core::easing::EasingCurve;
+    use waterui_animation::easing::EasingCurve;
 
     /// Collect the (value, animation) pairs a motion signal emits, so a test can
     /// assert which curve each direction of a transition uses.
