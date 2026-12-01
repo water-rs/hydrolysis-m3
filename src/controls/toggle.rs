@@ -15,8 +15,8 @@ use hydrolysis_style::theme::{
     CheckboxLook, Custom, Driven, Inputs, SwitchDrag, SwitchLook, ToggleControl, ToggleSpec,
     ValueMotion,
 };
+use waterui_animation::animation::Animation;
 use waterui_core::Environment;
-use waterui_core::animation::Animation;
 use waterui_core::layout::LayoutDirection;
 use waterui_graphics::color::Color;
 use waterui_interaction::interaction::InteractionState;
