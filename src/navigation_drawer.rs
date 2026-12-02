@@ -264,7 +264,11 @@ impl<L: Debug, Icon, Action> Debug for NavigationDrawerItem<L, Icon, Action> {
 impl<L: LabelKind, Icon> NavigationDrawerItem<L, Icon, NoAction> {
     /// Creates a navigation drawer item.
     #[must_use]
-    pub fn new(label: impl IntoLabel<Kind = L>, icon: Icon, selected: &Binding<bool>) -> Self {
+    pub fn new<M>(
+        label: impl IntoLabel<M, Kind = L>,
+        icon: Icon,
+        selected: &Binding<bool>,
+    ) -> Self {
         let label = label.into_label();
         let accessibility_label = label_plain_text(&label);
         Self {
@@ -401,7 +405,7 @@ pub fn navigation_drawer<Content>(
 
 /// Creates a Material Design 3 navigation drawer item.
 #[must_use]
-pub fn navigation_drawer_item<L: IntoLabel, Icon>(
+pub fn navigation_drawer_item<M, L: IntoLabel<M>, Icon>(
     label: L,
     icon: Icon,
     selected: &Binding<bool>,

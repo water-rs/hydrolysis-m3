@@ -52,9 +52,9 @@ pub fn material_tabs<T: TabSet>(selection: &Binding<T::Id>, tabs: T) -> Material
 
 /// Creates a Material Design 3 tab.
 #[must_use]
-pub fn material_tab<L, C, V, Tb>(label: L, content: C) -> MaterialTab<C, L::Kind>
+pub fn material_tab<M, L, C, V, Tb>(label: L, content: C) -> MaterialTab<C, L::Kind>
 where
-    L: IntoLabel,
+    L: IntoLabel<M>,
     C: ViewBuilder<Output = NavigationView<V, Tb>>,
     V: View,
     Tb: NavigationToolbarItems,

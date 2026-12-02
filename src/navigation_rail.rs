@@ -197,7 +197,11 @@ impl<L: Debug, Icon, Action> Debug for NavigationRailItem<L, Icon, Action> {
 impl<L: LabelKind, Icon> NavigationRailItem<L, Icon> {
     /// Creates a rail item.
     #[must_use]
-    pub fn new(label: impl IntoLabel<Kind = L>, icon: Icon, selected: &Binding<bool>) -> Self {
+    pub fn new<M>(
+        label: impl IntoLabel<M, Kind = L>,
+        icon: Icon,
+        selected: &Binding<bool>,
+    ) -> Self {
         let label = label.into_label();
         let accessibility_label = crate::semantics::label_plain_text(&label);
         Self {
@@ -354,7 +358,7 @@ pub const fn navigation_rail<Items>(items: Items) -> NavigationRail<Items> {
 
 /// Creates a Material Design 3 navigation rail item.
 #[must_use]
-pub fn navigation_rail_item<L: IntoLabel, Icon>(
+pub fn navigation_rail_item<M, L: IntoLabel<M>, Icon>(
     label: L,
     icon: Icon,
     selected: &Binding<bool>,

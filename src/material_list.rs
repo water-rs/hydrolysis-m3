@@ -93,7 +93,7 @@ impl Debug for MaterialListItem {
 impl MaterialListItem {
     /// Creates a one-line Material list item.
     #[must_use]
-    pub fn new(headline: impl IntoLabel) -> Self {
+    pub fn new<M>(headline: impl IntoLabel<M>) -> Self {
         let headline = headline.into_label().erase();
         let accessibility_label = label_plain_text(&headline);
         Self {
@@ -110,14 +110,14 @@ impl MaterialListItem {
 
     /// Adds supporting text and uses the two-line list item height.
     #[must_use]
-    pub fn supporting_text(mut self, text: impl IntoLabel) -> Self {
+    pub fn supporting_text<M>(mut self, text: impl IntoLabel<M>) -> Self {
         self.supporting_text = Some(text.into_label().erase());
         self
     }
 
     /// Adds trailing supporting text.
     #[must_use]
-    pub fn trailing_supporting_text(mut self, text: impl IntoLabel) -> Self {
+    pub fn trailing_supporting_text<M>(mut self, text: impl IntoLabel<M>) -> Self {
         self.trailing_supporting_text = Some(text.into_label().erase());
         self
     }
@@ -357,7 +357,7 @@ pub const fn material_list<Content>(content: Content) -> MaterialList<Content> {
 
 /// Creates a Material Design 3 list item.
 #[must_use]
-pub fn material_list_item(headline: impl IntoLabel) -> MaterialListItem {
+pub fn material_list_item<M>(headline: impl IntoLabel<M>) -> MaterialListItem {
     MaterialListItem::new(headline)
 }
 

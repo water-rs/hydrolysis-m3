@@ -98,7 +98,11 @@ impl<L: Debug, Icon, Action> Debug for NavigationTab<L, Icon, Action> {
 impl<L: LabelKind, Icon> NavigationTab<L, Icon, NoAction> {
     /// Creates a navigation tab with a semantic label, icon, and selected state.
     #[must_use]
-    pub fn new(label: impl IntoLabel<Kind = L>, icon: Icon, selected: &Binding<bool>) -> Self {
+    pub fn new<M>(
+        label: impl IntoLabel<M, Kind = L>,
+        icon: Icon,
+        selected: &Binding<bool>,
+    ) -> Self {
         let label = label.into_label();
         let accessibility_label = label_plain_text(&label);
         Self {
@@ -255,7 +259,7 @@ pub const fn navigation_bar<Tabs>(tabs: Tabs) -> NavigationBar<Tabs> {
 
 /// Creates a Material Design 3 navigation tab.
 #[must_use]
-pub fn navigation_tab<L: IntoLabel, Icon>(
+pub fn navigation_tab<M, L: IntoLabel<M>, Icon>(
     label: L,
     icon: Icon,
     selected: &Binding<bool>,

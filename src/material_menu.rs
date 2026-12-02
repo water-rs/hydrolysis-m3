@@ -19,19 +19,22 @@ pub type MaterialMenuItemBuilder = CommandBuilder;
 
 /// Creates a Material Design 3 menu.
 #[must_use]
-pub fn material_menu<L: IntoLabel>(label: L, items: impl MenuView) -> MaterialMenu<L::Kind> {
+pub fn material_menu<M, L: IntoLabel<M>>(label: L, items: impl MenuView) -> MaterialMenu<L::Kind> {
     Menu::new(label, items)
 }
 
 /// Creates a Material Design 3 menu command builder.
 #[must_use]
-pub fn material_menu_item(label: impl IntoLabel) -> MaterialMenuItemBuilder {
+pub fn material_menu_item<M>(label: impl IntoLabel<M>) -> MaterialMenuItemBuilder {
     Command::builder(label)
 }
 
 /// Creates a Material Design 3 submenu.
 #[must_use]
-pub fn material_sub_menu<L: IntoLabel>(label: L, items: impl MenuView) -> MaterialMenu<L::Kind> {
+pub fn material_sub_menu<M, L: IntoLabel<M>>(
+    label: L,
+    items: impl MenuView,
+) -> MaterialMenu<L::Kind> {
     Menu::new(label, items)
 }
 

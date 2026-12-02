@@ -325,7 +325,7 @@ impl<L: Debug, Action, Tokens> Debug for ExtendedFab<L, Action, Tokens> {
 impl<L: LabelKind> ExtendedFab<L, NoAction, PrimaryFab> {
     /// Creates a primary extended FAB with a semantic text label.
     #[must_use]
-    pub fn new(label: impl IntoLabel<Kind = L>) -> Self {
+    pub fn new<M>(label: impl IntoLabel<M, Kind = L>) -> Self {
         let label = label.into_label();
         let accessibility_label = label
             .semantic_text()
@@ -474,7 +474,7 @@ where
 
 /// Creates a primary extended FAB with a semantic text label.
 #[must_use]
-pub fn extended_fab<L: IntoLabel>(label: L) -> ExtendedFab<L::Kind> {
+pub fn extended_fab<M, L: IntoLabel<M>>(label: L) -> ExtendedFab<L::Kind> {
     ExtendedFab::new(label)
 }
 
