@@ -177,11 +177,7 @@ const CARET_HALF_CYCLE: Duration = Duration::from_millis(530);
     feature = "color-picker"
 ))]
 pub const fn text_caret() -> TextCaretMotion {
-    TextCaretMotion {
-        fade_cycle_duration: CARET_HALF_CYCLE.saturating_mul(2),
-        frame_interval: CARET_HALF_CYCLE,
-        min_opacity: 0.2,
-    }
+    TextCaretMotion::new(CARET_HALF_CYCLE.saturating_mul(2), CARET_HALF_CYCLE, 0.2)
 }
 
 /// The shared-axis outgoing view has faded out by 35% of the transition, so the
@@ -509,9 +505,9 @@ mod tests {
     fn text_caret_blinks_on_a_symmetric_cycle() {
         let motion_spec = super::text_caret();
         assert_eq!(
-            motion_spec.fade_cycle_duration,
-            motion_spec.frame_interval.saturating_mul(2)
+            motion_spec.fade_cycle_duration(),
+            motion_spec.frame_interval().saturating_mul(2)
         );
-        assert_eq!(motion_spec.frame_interval, Duration::from_millis(530));
+        assert_eq!(motion_spec.frame_interval(), Duration::from_millis(530));
     }
 }
