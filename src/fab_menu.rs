@@ -62,7 +62,7 @@ impl core::fmt::Debug for FabMenuItem {
 impl FabMenuItem {
     /// Creates a menu item.
     #[must_use]
-    pub fn new<F, Args>(label: impl IntoLabel, icon: impl View + 'static, action: F) -> Self
+    pub fn new<M, F, Args>(label: impl IntoLabel<M>, icon: impl View + 'static, action: F) -> Self
     where
         F: Handler<Args, ()> + 'static,
     {
@@ -76,8 +76,8 @@ impl FabMenuItem {
 
 /// Creates a floating action button menu item.
 #[must_use]
-pub fn fab_menu_item<F, Args>(
-    label: impl IntoLabel,
+pub fn fab_menu_item<M, F, Args>(
+    label: impl IntoLabel<M>,
     icon: impl View + 'static,
     action: F,
 ) -> FabMenuItem

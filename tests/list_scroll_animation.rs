@@ -11,7 +11,7 @@ use waterui::animation::Animation;
 use waterui::component::list::List;
 use waterui::prelude::*;
 
-use waterui::reactive::collection::StateList;
+use waterui::reactive::collection::BindingList;
 use waterui_testing::{OffscreenApp, Role, UiBuilder};
 
 const ROWS: u64 = 500;
@@ -29,13 +29,13 @@ struct Row {
 
 #[derive(Clone)]
 struct Fixture {
-    rows: StateList<Row>,
+    rows: BindingList<Row>,
     scroll: ScrollController<u64>,
 }
 
 fn fixture() -> Fixture {
     Fixture {
-        rows: StateList::from((0..ROWS).map(|id| Row { id }).collect::<Vec<_>>()),
+        rows: BindingList::from((0..ROWS).map(|id| Row { id }).collect::<Vec<_>>()),
         scroll: ScrollController::new(0),
     }
 }

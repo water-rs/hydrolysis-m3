@@ -131,7 +131,7 @@ impl Debug for ConnectedButton {
 impl ConnectedButton {
     /// Creates a segment.
     #[must_use]
-    pub fn new<F, Args>(label: impl IntoLabel, selected: &Binding<bool>, action: F) -> Self
+    pub fn new<M, F, Args>(label: impl IntoLabel<M>, selected: &Binding<bool>, action: F) -> Self
     where
         F: Handler<Args, ()> + 'static,
     {
@@ -145,8 +145,8 @@ impl ConnectedButton {
 
 /// Creates a connected button group segment.
 #[must_use]
-pub fn connected_button<F, Args>(
-    label: impl IntoLabel,
+pub fn connected_button<M, F, Args>(
+    label: impl IntoLabel<M>,
     selected: &Binding<bool>,
     action: F,
 ) -> ConnectedButton
@@ -321,7 +321,7 @@ impl Debug for GroupButton {
 impl GroupButton {
     /// Creates a button for a group.
     #[must_use]
-    pub fn new<F, Args>(label: impl IntoLabel, action: F) -> Self
+    pub fn new<M, F, Args>(label: impl IntoLabel<M>, action: F) -> Self
     where
         F: Handler<Args, ()> + 'static,
     {
@@ -346,7 +346,7 @@ impl GroupButton {
 
 /// Creates a button for a [`ButtonGroup`].
 #[must_use]
-pub fn group_button<F, Args>(label: impl IntoLabel, action: F) -> GroupButton
+pub fn group_button<M, F, Args>(label: impl IntoLabel<M>, action: F) -> GroupButton
 where
     F: Handler<Args, ()> + 'static,
 {

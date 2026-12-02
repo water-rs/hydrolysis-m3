@@ -21,8 +21,8 @@ pub struct MaterialNavigationView<V> {
 }
 
 /// Creates a Material Design 3 navigation view.
-pub fn material_navigation_view<V: View>(
-    title: impl IntoLabel,
+pub fn material_navigation_view<M, V: View>(
+    title: impl IntoLabel<M>,
     content: V,
 ) -> MaterialNavigationView<V> {
     let title = title.into_label();

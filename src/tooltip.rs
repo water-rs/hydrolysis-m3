@@ -301,7 +301,7 @@ impl<S: Debug> Debug for PlainTooltip<S> {
 impl<S: LabelKind> PlainTooltip<S> {
     /// Creates a plain tooltip with supporting text.
     #[must_use]
-    pub fn new(supporting_text: impl IntoLabel<Kind = S>) -> Self {
+    pub fn new<M>(supporting_text: impl IntoLabel<M, Kind = S>) -> Self {
         let supporting_text = supporting_text.into_label();
         let accessibility_label = label_plain_text(&supporting_text);
         Self {
@@ -366,9 +366,9 @@ impl<S: Debug, T: Debug, A: Debug> Debug for RichTooltip<S, T, A> {
 impl<S: LabelKind, T: LabelKind> RichTooltip<S, T, TitleLabel> {
     /// Creates a rich tooltip with a subhead and supporting text.
     #[must_use]
-    pub fn new(
-        subhead: impl IntoLabel<Kind = S>,
-        supporting_text: impl IntoLabel<Kind = T>,
+    pub fn new<M1, M2>(
+        subhead: impl IntoLabel<M1, Kind = S>,
+        supporting_text: impl IntoLabel<M2, Kind = T>,
     ) -> Self {
         let subhead = subhead.into_label();
         let supporting_text = supporting_text.into_label();
@@ -385,7 +385,7 @@ impl<S: LabelKind, T: LabelKind> RichTooltip<S, T, TitleLabel> {
 impl<S, T, A> RichTooltip<S, T, A> {
     /// Adds a Material rich tooltip action.
     #[must_use]
-    pub fn action<F, Args, NewA: IntoLabel>(
+    pub fn action<M, F, Args, NewA: IntoLabel<M>>(
         self,
         label: NewA,
         action: F,
@@ -480,13 +480,13 @@ fn rich_tooltip_action<A: LabelKind>(action: Option<(Label<A>, SharedAction)>) -
 
 /// Creates a Material Design 3 plain tooltip.
 #[must_use]
-pub fn plain_tooltip<S: IntoLabel>(supporting_text: S) -> PlainTooltip<S::Kind> {
+pub fn plain_tooltip<M, S: IntoLabel<M>>(supporting_text: S) -> PlainTooltip<S::Kind> {
     PlainTooltip::new(supporting_text)
 }
 
 /// Creates a Material Design 3 rich tooltip.
 #[must_use]
-pub fn rich_tooltip<S: IntoLabel, T: IntoLabel>(
+pub fn rich_tooltip<M1, M2, S: IntoLabel<M1>, T: IntoLabel<M2>>(
     subhead: S,
     supporting_text: T,
 ) -> RichTooltip<S::Kind, T::Kind, TitleLabel> {

@@ -120,8 +120,8 @@ impl<L: LabelKind> SplitButton<L> {
     /// has no visible text of its own, only a chevron, so assistive technology
     /// has nothing else to announce.
     #[must_use]
-    pub fn new(
-        label: impl IntoLabel<Kind = L>,
+    pub fn new<M>(
+        label: impl IntoLabel<M, Kind = L>,
         trailing_accessibility_label: impl Into<Str>,
     ) -> Self {
         Self {
@@ -376,7 +376,7 @@ where
 
 /// Creates a Material Design 3 split button.
 #[must_use]
-pub fn split_button<L: IntoLabel>(
+pub fn split_button<M, L: IntoLabel<M>>(
     label: L,
     trailing_accessibility_label: impl Into<Str>,
 ) -> SplitButton<L::Kind> {

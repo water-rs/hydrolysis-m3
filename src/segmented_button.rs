@@ -155,7 +155,7 @@ impl<L: Debug, Action> Debug for OutlinedSegmentedButton<L, Action> {
 impl<L: LabelKind> OutlinedSegmentedButton<L, NoAction> {
     /// Creates an outlined segmented button bound to the provided selected state.
     #[must_use]
-    pub fn new(label: impl IntoLabel<Kind = L>, selected: &Binding<bool>) -> Self {
+    pub fn new<M>(label: impl IntoLabel<M, Kind = L>, selected: &Binding<bool>) -> Self {
         let label = label.into_label();
         let accessibility_label = label_plain_text(&label);
         Self {
@@ -295,7 +295,7 @@ where
 
 /// Creates a Material Design 3 outlined segmented button.
 #[must_use]
-pub fn outlined_segmented_button<L: IntoLabel>(
+pub fn outlined_segmented_button<M, L: IntoLabel<M>>(
     label: L,
     selected: &Binding<bool>,
 ) -> OutlinedSegmentedButton<L::Kind> {

@@ -74,7 +74,7 @@ impl<L: Debug, Action, LabelColor> Debug for OutlinedChip<L, Action, LabelColor>
 impl<L: LabelKind, LabelColor> OutlinedChip<L, NoAction, LabelColor> {
     /// Creates an outlined chip with the given semantic label.
     #[must_use]
-    pub fn new(label: impl IntoLabel<Kind = L>) -> Self {
+    pub fn new<M>(label: impl IntoLabel<M, Kind = L>) -> Self {
         let label = label.into_label();
         let accessibility_label = label_plain_text(&label);
         Self {
@@ -193,7 +193,7 @@ impl<L: Debug, Action, RemoveAction> Debug for InputChip<L, Action, RemoveAction
 impl<L: LabelKind> InputChip<L, NoAction, NoAction> {
     /// Creates an input chip with the given semantic label.
     #[must_use]
-    pub fn new(label: impl IntoLabel<Kind = L>) -> Self {
+    pub fn new<M>(label: impl IntoLabel<M, Kind = L>) -> Self {
         let label = label.into_label();
         let accessibility_label = label_plain_text(&label);
         let remove_accessibility_label = Str::from(format!("Remove {accessibility_label}"));
@@ -256,7 +256,7 @@ impl<L: Debug, Action> Debug for FilterChip<L, Action> {
 impl<L: LabelKind> FilterChip<L, NoAction> {
     /// Creates a filter chip bound to the provided selected state.
     #[must_use]
-    pub fn new(label: impl IntoLabel<Kind = L>, selected: &Binding<bool>) -> Self {
+    pub fn new<M>(label: impl IntoLabel<M, Kind = L>, selected: &Binding<bool>) -> Self {
         let label = label.into_label();
         let accessibility_label = label_plain_text(&label);
         Self {
@@ -435,25 +435,25 @@ where
 
 /// Creates a Material Design 3 assist chip with the given semantic label.
 #[must_use]
-pub fn assist_chip<L: IntoLabel>(label: L) -> AssistChip<L::Kind> {
+pub fn assist_chip<M, L: IntoLabel<M>>(label: L) -> AssistChip<L::Kind> {
     AssistChip::new(label)
 }
 
 /// Creates a Material Design 3 suggestion chip with the given semantic label.
 #[must_use]
-pub fn suggestion_chip<L: IntoLabel>(label: L) -> SuggestionChip<L::Kind> {
+pub fn suggestion_chip<M, L: IntoLabel<M>>(label: L) -> SuggestionChip<L::Kind> {
     SuggestionChip::new(label)
 }
 
 /// Creates a Material Design 3 filter chip with the given semantic label.
 #[must_use]
-pub fn filter_chip<L: IntoLabel>(label: L, selected: &Binding<bool>) -> FilterChip<L::Kind> {
+pub fn filter_chip<M, L: IntoLabel<M>>(label: L, selected: &Binding<bool>) -> FilterChip<L::Kind> {
     FilterChip::new(label, selected)
 }
 
 /// Creates a Material Design 3 input chip with the given semantic label.
 #[must_use]
-pub fn input_chip<L: IntoLabel>(label: L) -> InputChip<L::Kind> {
+pub fn input_chip<M, L: IntoLabel<M>>(label: L) -> InputChip<L::Kind> {
     InputChip::new(label)
 }
 
