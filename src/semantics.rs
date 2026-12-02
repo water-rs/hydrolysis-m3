@@ -3,7 +3,7 @@ use hydrolysis_style::theme::{
     Chrome, CornerShape, Corners, Driven, FocusIndicator, PressFeedback, StateLayer, Surface,
 };
 use nami::Signal as _;
-use nami::{Computed, SignalExt as _, impl_constant, signal::IntoComputed, zip};
+use nami::{Computed, SignalExt as _, impl_constant, signal::IntoSignal, zip};
 use waterui_controls::label::{Label, LabelKind};
 use waterui_core::resolve::Resolvable;
 use waterui_core::{Environment, Str};
@@ -68,7 +68,7 @@ pub fn interaction_chrome_radius(state_layer_color: impl Into<Color>, radius: f3
 }
 
 pub fn conditional_color(
-    condition: impl IntoComputed<bool>,
+    condition: impl IntoSignal<bool>,
     when_true: impl Into<Color>,
     when_false: impl Into<Color>,
 ) -> ConditionalColor {
@@ -108,7 +108,7 @@ impl_constant!(ConditionalColor);
 /// typeface equivalent of [`conditional_color`], which the spec uses for the
 /// prominent (bold) label of a selected navigation item.
 pub fn conditional_font(
-    condition: impl IntoComputed<bool>,
+    condition: impl IntoSignal<bool>,
     when_true: Font,
     when_false: Font,
 ) -> Font {

@@ -125,7 +125,7 @@ Status legend: `conforms` = value already matched the token; `fixed` = deviation
 | src/material_list.rs:25-27 | leading/trailing icons 20×20 | was 24 | `md.comp.list.list-item.*-icon.expressive.size` | fixed |
 | src/material_list.rs:222 | interactive item layer radius corner-extra-small (8), on-surface | was 0 | `md.comp.list.list-item.container.expressive.shape` + `*.state-layer.color` | fixed |
 | src/material_list.rs | one-line 56 / two-line 72, body-large headline, body-medium supporting, label-small trailing | same | `md.comp.list.list-item.*` | conforms |
-| src/material_list.rs | selected container secondary-container | secondary-container | `md.comp.list.list-item.selected.container.color` | fixed: `MaterialListItem::selected(impl IntoComputed<bool>)`; the reported SELECTED bit drives the secondary-container fill and the on-secondary-container state layer |
+| src/material_list.rs | selected container secondary-container | secondary-container | `md.comp.list.list-item.selected.container.color` | fixed: `MaterialListItem::selected(impl IntoSignal<bool>)`; the reported SELECTED bit drives the secondary-container fill and the on-secondary-container state layer |
 | src/layout/list.rs:155-161 | reorder drag: level4 shadow + tertiary-container + corner-large | added | `md.comp.list.reorder.list-item.*` | fixed |
 | src/layout/list.rs:167 | row separator outline 1px | was outline-variant | `md.comp.list.divider.color` | fixed |
 | list-item shape morph by state | — | rest 8 / hover 12 / pressed+focused+dragged 16 | `md.comp.list.list-item.container.*-state.expressive.shape` | fixed: `state_layer_radii` `StateValue` (rest 8, `.when` HOVERED 12, PRESSED/FOCUSED/DRAGGED 16) drives both the selected container fill's corners and the state layer |

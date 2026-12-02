@@ -3,7 +3,7 @@
 use core::fmt::{self, Debug};
 
 use crate::view_ext::ViewExt as _;
-use nami::signal::IntoComputed;
+use nami::signal::IntoSignal;
 use waterui_controls::badge::{Badge as WaterBadge, BadgeValue};
 use waterui_core::Computed;
 use waterui_core::{AnyView, Environment, Str, View};
@@ -28,7 +28,7 @@ impl<Content> MaterialBadge<Content> {
     /// Creates a Material badge. `0` and [`BadgeValue::Hidden`] hide the badge;
     /// [`BadgeValue::Dot`] renders the small dot variant.
     #[must_use]
-    pub fn new(value: impl IntoComputed<BadgeValue>, content: Content) -> Self {
+    pub fn new(value: impl IntoSignal<BadgeValue>, content: Content) -> Self {
         Self {
             value: value.into_computed(),
             content,
@@ -60,7 +60,7 @@ where
 /// Creates a Material Design 3 badge.
 #[must_use]
 pub fn material_badge<Content>(
-    value: impl IntoComputed<BadgeValue>,
+    value: impl IntoSignal<BadgeValue>,
     content: Content,
 ) -> MaterialBadge<Content> {
     MaterialBadge::new(value, content)
