@@ -74,8 +74,8 @@ mod tests {
     fn material_badge_tokens_match_compose_badge_tokens() {
         let metrics = metrics();
 
-        assert_eq!(metrics.small_size, 6.0);
-        assert_eq!(metrics.large_size, 16.0);
-        assert_eq!(metrics.large_horizontal_padding, 4.0);
+        assert_eq!(metrics.small_size(), 6.0);
+        assert_eq!(metrics.large_size(), 16.0);
+        assert_eq!(metrics.large_horizontal_padding(), 4.0);
     }
 }

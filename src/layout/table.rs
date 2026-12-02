@@ -18,14 +18,14 @@ use crate::dimensions::{
 };
 
 pub const fn metrics() -> TableMetrics {
-    TableMetrics {
-        min_column_width: TABLE_MIN_COLUMN_WIDTH,
-        cell_horizontal_padding: TABLE_CELL_HORIZONTAL_PADDING,
-        cell_vertical_inset: TABLE_CELL_VERTICAL_INSET,
-        header_height: TABLE_HEADER_HEIGHT,
-        row_height: TABLE_ROW_HEIGHT,
-        outline_width: TABLE_OUTLINE_WIDTH,
-    }
+    TableMetrics::new(
+        TABLE_MIN_COLUMN_WIDTH,
+        TABLE_CELL_HORIZONTAL_PADDING,
+        TABLE_CELL_VERTICAL_INSET,
+        TABLE_HEADER_HEIGHT,
+        TABLE_ROW_HEIGHT,
+        TABLE_OUTLINE_WIDTH,
+    )
 }
 
 /// The look of a table: `surface` behind the body and the header, cells
@@ -84,15 +84,15 @@ mod tests {
     fn table_metrics_are_waterui_specific() {
         let metrics = metrics();
 
-        assert_eq!(metrics.min_column_width, TABLE_MIN_COLUMN_WIDTH);
+        assert_eq!(metrics.min_column_width(), TABLE_MIN_COLUMN_WIDTH);
         assert_eq!(
-            metrics.cell_horizontal_padding,
+            metrics.cell_horizontal_padding(),
             TABLE_CELL_HORIZONTAL_PADDING
         );
-        assert_eq!(metrics.cell_vertical_inset, TABLE_CELL_VERTICAL_INSET);
-        assert_eq!(metrics.header_height, TABLE_HEADER_HEIGHT);
-        assert_eq!(metrics.row_height, TABLE_ROW_HEIGHT);
-        assert_eq!(metrics.outline_width, TABLE_OUTLINE_WIDTH);
+        assert_eq!(metrics.cell_vertical_inset(), TABLE_CELL_VERTICAL_INSET);
+        assert_eq!(metrics.header_height(), TABLE_HEADER_HEIGHT);
+        assert_eq!(metrics.row_height(), TABLE_ROW_HEIGHT);
+        assert_eq!(metrics.outline_width(), TABLE_OUTLINE_WIDTH);
         assert_eq!(TABLE_MIN_COLUMN_WIDTH, 72.0);
         assert_eq!(TABLE_CELL_HORIZONTAL_PADDING, 32.0);
         assert_eq!(TABLE_CELL_VERTICAL_INSET, 16.0);

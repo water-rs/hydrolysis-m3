@@ -371,18 +371,18 @@ mod tests {
     fn filled_text_field_metrics_match_compose_filled_text_field_tokens() {
         let metrics = metrics_for(INPUT_FIELD_SMALL);
 
-        assert_eq!(metrics.label_height, INPUT_LABEL_HEIGHT);
-        assert_eq!(metrics.min_height, INPUT_FIELD_MIN_HEIGHT);
-        assert_eq!(metrics.min_width, INPUT_FIELD_MIN_WIDTH);
-        assert_eq!(metrics.horizontal_inset, INPUT_FIELD_HORIZONTAL_INSET);
-        assert_eq!(metrics.vertical_inset, INPUT_FIELD_VERTICAL_INSET);
+        assert_eq!(metrics.label_height(), INPUT_LABEL_HEIGHT);
+        assert_eq!(metrics.min_height(), INPUT_FIELD_MIN_HEIGHT);
+        assert_eq!(metrics.min_width(), INPUT_FIELD_MIN_WIDTH);
+        assert_eq!(metrics.horizontal_inset(), INPUT_FIELD_HORIZONTAL_INSET);
+        assert_eq!(metrics.vertical_inset(), INPUT_FIELD_VERTICAL_INSET);
         assert_eq!(INPUT_LABEL_HEIGHT, 16.0);
         assert_eq!(INPUT_FIELD_MIN_HEIGHT, 56.0);
         assert_eq!(INPUT_FIELD_MIN_WIDTH, 280.0);
         assert_eq!(INPUT_FIELD_HORIZONTAL_INSET, 16.0);
         assert_eq!(INPUT_FIELD_VERTICAL_INSET, 8.0);
         assert_eq!(INPUT_FILLED_ACTIVE_INDICATOR_HEIGHT, 1.0);
-        assert_eq!(field_look().metrics().min_height, metrics.min_height);
+        assert_eq!(field_look().metrics().min_height(), metrics.min_height());
     }
 
     #[test]
@@ -409,11 +409,11 @@ mod tests {
         for pair in looks.windows(2) {
             let smaller = pair[0].metrics();
             let larger = pair[1].metrics();
-            assert!(larger.min_height > smaller.min_height);
-            assert!(larger.min_width > smaller.min_width);
-            assert!(larger.horizontal_inset > smaller.horizontal_inset);
-            assert!(larger.vertical_inset > smaller.vertical_inset);
-            assert!(larger.label_height > smaller.label_height);
+            assert!(larger.min_height() > smaller.min_height());
+            assert!(larger.min_width() > smaller.min_width());
+            assert!(larger.horizontal_inset() > smaller.horizontal_inset());
+            assert!(larger.vertical_inset() > smaller.vertical_inset());
+            assert!(larger.label_height() > smaller.label_height());
 
             let small_font = pair[0]
                 .get_value()
@@ -431,11 +431,11 @@ mod tests {
                 .snapshot();
             assert!(large_font.size() >= small_font.size());
         }
-        assert_eq!(looks[0].metrics().min_height, 44.0);
-        assert_eq!(looks[1].metrics().min_height, 56.0);
-        assert_eq!(looks[2].metrics().min_height, 64.0);
-        assert_eq!(looks[3].metrics().min_height, 76.0);
-        assert_eq!(looks[4].metrics().min_height, 88.0);
+        assert_eq!(looks[0].metrics().min_height(), 44.0);
+        assert_eq!(looks[1].metrics().min_height(), 56.0);
+        assert_eq!(looks[2].metrics().min_height(), 64.0);
+        assert_eq!(looks[3].metrics().min_height(), 76.0);
+        assert_eq!(looks[4].metrics().min_height(), 88.0);
     }
 
     /// `md.comp.filled-text-field.container.shape` is rounded on top only.
