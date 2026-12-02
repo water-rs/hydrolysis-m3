@@ -528,23 +528,26 @@ mod tests {
     fn list_metrics_match_compose_list_tokens() {
         let metrics = metrics();
 
-        assert_eq!(metrics.one_line_row_height, LIST_ONE_LINE_ROW_HEIGHT);
-        assert_eq!(metrics.horizontal_inset, LIST_HORIZONTAL_INSET);
-        assert_eq!(metrics.vertical_inset, LIST_VERTICAL_INSET);
-        assert_eq!(metrics.divider_leading_inset, LIST_DIVIDER_LEADING_INSET);
-        assert_eq!(metrics.divider_trailing_inset, LIST_DIVIDER_TRAILING_INSET);
-        assert_eq!(metrics.move_control_width, LIST_MOVE_CONTROL_WIDTH);
-        assert_eq!(metrics.delete_control_width, LIST_DELETE_CONTROL_WIDTH);
+        assert_eq!(metrics.one_line_row_height(), LIST_ONE_LINE_ROW_HEIGHT);
+        assert_eq!(metrics.horizontal_inset(), LIST_HORIZONTAL_INSET);
+        assert_eq!(metrics.vertical_inset(), LIST_VERTICAL_INSET);
+        assert_eq!(metrics.divider_leading_inset(), LIST_DIVIDER_LEADING_INSET);
         assert_eq!(
-            metrics.trailing_control_spacing,
+            metrics.divider_trailing_inset(),
+            LIST_DIVIDER_TRAILING_INSET
+        );
+        assert_eq!(metrics.move_control_width(), LIST_MOVE_CONTROL_WIDTH);
+        assert_eq!(metrics.delete_control_width(), LIST_DELETE_CONTROL_WIDTH);
+        assert_eq!(
+            metrics.trailing_control_spacing(),
             LIST_TRAILING_CONTROL_SPACING
         );
         assert_eq!(
-            metrics.trailing_control_vertical_inset,
+            metrics.trailing_control_vertical_inset(),
             LIST_TRAILING_CONTROL_VERTICAL_INSET
         );
-        assert_eq!(metrics.section_header_height, LIST_SECTION_HEADER_HEIGHT);
-        assert_eq!(metrics.section_footer_height, LIST_SECTION_FOOTER_HEIGHT);
+        assert_eq!(metrics.section_header_height(), LIST_SECTION_HEADER_HEIGHT);
+        assert_eq!(metrics.section_footer_height(), LIST_SECTION_FOOTER_HEIGHT);
         assert_eq!(LIST_ONE_LINE_ROW_HEIGHT, 56.0);
         assert_eq!(LIST_HORIZONTAL_INSET, 16.0);
         assert_eq!(LIST_VERTICAL_INSET, 10.0);
@@ -632,7 +635,7 @@ mod tests {
             ListSpec::new(LayoutDirection::LeftToRight).with_style(ListStyle::Inset),
             &env,
         );
-        assert!(inset.metrics().horizontal_inset > plain.metrics().horizontal_inset);
+        assert!(inset.metrics().horizontal_inset() > plain.metrics().horizontal_inset());
         assert_eq!(inset.metrics(), metrics_for_style(ListStyle::Inset));
         let inset_style = inset.get_style_metrics().expect("inset style metrics");
         assert_eq!(inset_style.outer_horizontal_inset, 16.0);
@@ -643,8 +646,10 @@ mod tests {
             ListSpec::new(LayoutDirection::LeftToRight).with_style(ListStyle::Grouped),
             &env,
         );
-        assert_eq!(grouped.metrics().divider_trailing_inset, 0.0);
-        assert!(grouped.metrics().section_header_height < plain.metrics().section_header_height);
+        assert_eq!(grouped.metrics().divider_trailing_inset(), 0.0);
+        assert!(
+            grouped.metrics().section_header_height() < plain.metrics().section_header_height()
+        );
         assert!(grouped.has_backdrop());
         assert!(grouped.has_section_card());
         let grouped_style = grouped.get_style_metrics().expect("grouped style metrics");
@@ -656,11 +661,12 @@ mod tests {
             &env,
         );
         assert_eq!(
-            inset_grouped.metrics().divider_trailing_inset,
+            inset_grouped.metrics().divider_trailing_inset(),
             LIST_DIVIDER_TRAILING_INSET
         );
         assert!(
-            inset_grouped.metrics().section_header_height < plain.metrics().section_header_height
+            inset_grouped.metrics().section_header_height()
+                < plain.metrics().section_header_height()
         );
         assert!(inset_grouped.has_backdrop());
         assert!(inset_grouped.has_section_card());
@@ -676,9 +682,11 @@ mod tests {
             ListSpec::new(LayoutDirection::LeftToRight).with_style(ListStyle::Sidebar),
             &env,
         );
-        assert!(sidebar.metrics().one_line_row_height < plain.metrics().one_line_row_height);
-        assert!(sidebar.metrics().vertical_inset < plain.metrics().vertical_inset);
-        assert!(sidebar.metrics().section_footer_height < plain.metrics().section_footer_height);
+        assert!(sidebar.metrics().one_line_row_height() < plain.metrics().one_line_row_height());
+        assert!(sidebar.metrics().vertical_inset() < plain.metrics().vertical_inset());
+        assert!(
+            sidebar.metrics().section_footer_height() < plain.metrics().section_footer_height()
+        );
         assert!(sidebar.has_backdrop());
         assert!(sidebar.has_selected_row());
         let sidebar_style = sidebar.get_style_metrics().expect("sidebar style metrics");
