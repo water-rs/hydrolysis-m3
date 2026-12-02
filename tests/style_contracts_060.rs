@@ -34,7 +34,7 @@ fn wheel_items() -> Vec<PickerItem<Id>> {
 
 fn checkbox_frame_bytes(checked: bool, mixed: bool) -> Vec<u8> {
     let value = binding(checked);
-    let is_mixed = binding(mixed);
+    let is_mixed = Binding::container(mixed);
     let mut app = ui()
         .viewport(220, 96)
         .theme(Material3::defaults())
@@ -67,7 +67,7 @@ fn mixed_checkbox_renders_distinct_dash_and_toggles() {
 
     let value = binding(false);
     let value_for_view = value.clone();
-    let is_mixed = binding(true);
+    let is_mixed = Binding::container(true);
     let mut app = ui()
         .viewport(220, 96)
         .theme(Material3::defaults())
@@ -163,7 +163,7 @@ fn list_styles_produce_distinct_geometry() {
 }
 
 fn stepper_bounds_for_size(size: ControlSize) -> NodeBounds {
-    let count = Binding::new(2_i32);
+    let count = Binding::container(2_i32);
     let mut app = ui()
         .viewport(460, 260)
         .theme(Material3::defaults())
@@ -179,7 +179,7 @@ fn stepper_bounds_for_size(size: ControlSize) -> NodeBounds {
 }
 
 fn text_field_bounds_for_size(size: ControlSize) -> NodeBounds {
-    let value = Binding::new(Str::from("hello"));
+    let value = Binding::container(Str::from("hello"));
     let mut app = ui()
         .viewport(460, 260)
         .theme(Material3::defaults())

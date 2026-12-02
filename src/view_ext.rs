@@ -58,27 +58,23 @@ pub trait ViewExt: View + Sized {
         AnchoredOverlayView::new(self, overlay)
     }
 
-    fn width(self, width: impl IntoSignalF32 + 'static) -> Frame<Self> {
+    fn width(self, width: impl IntoSignalF32) -> Frame<Self> {
         Frame::new(self).width(width)
     }
 
-    fn height(self, height: impl IntoSignalF32 + 'static) -> Frame<Self> {
+    fn height(self, height: impl IntoSignalF32) -> Frame<Self> {
         Frame::new(self).height(height)
     }
 
-    fn min_width(self, width: impl IntoSignalF32 + 'static) -> Frame<Self> {
+    fn min_width(self, width: impl IntoSignalF32) -> Frame<Self> {
         Frame::new(self).min_width(width)
     }
 
-    fn max_width(self, width: impl IntoSignalF32 + 'static) -> Frame<Self> {
+    fn max_width(self, width: impl IntoSignalF32) -> Frame<Self> {
         Frame::new(self).max_width(width)
     }
 
-    fn size(
-        self,
-        width: impl IntoSignalF32 + 'static,
-        height: impl IntoSignalF32 + 'static,
-    ) -> Frame<Self> {
+    fn size(self, width: impl IntoSignalF32, height: impl IntoSignalF32) -> Frame<Self> {
         Frame::new(self).width(width).height(height)
     }
 
