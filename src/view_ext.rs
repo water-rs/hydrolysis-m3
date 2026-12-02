@@ -1,10 +1,7 @@
 //! Crate-private view-composition modifiers backed directly by foundation crates,
 //! so `hydrolysis-m3` does not depend on the `waterui` facade.
 
-use nami::{
-    Binding, Signal,
-    signal::{IntoComputed, IntoSignal},
-};
+use nami::{Binding, Signal, signal::IntoSignal};
 use waterui_accessibility::{
     AccessibilityChildren, AccessibilityHidden, AccessibilityLabel, AccessibilityRole,
     AccessibilityState, AccessibilityStateSignal,
@@ -50,7 +47,7 @@ pub trait ViewExt: View + Sized {
         background.apply_background(self)
     }
 
-    fn foreground(self, color: impl IntoSignal<Color> + 'static) -> impl View {
+    fn foreground(self, color: impl IntoSignal<Color>) -> impl View {
         self.install(theme::ForegroundOverride::new(color))
     }
 
@@ -61,31 +58,27 @@ pub trait ViewExt: View + Sized {
         AnchoredOverlayView::new(self, overlay)
     }
 
-    fn width(self, width: impl IntoSignalF32 + 'static) -> Frame<Self> {
+    fn width(self, width: impl IntoSignalF32) -> Frame<Self> {
         Frame::new(self).width(width)
     }
 
-    fn height(self, height: impl IntoSignalF32 + 'static) -> Frame<Self> {
+    fn height(self, height: impl IntoSignalF32) -> Frame<Self> {
         Frame::new(self).height(height)
     }
 
-    fn min_width(self, width: impl IntoSignalF32 + 'static) -> Frame<Self> {
+    fn min_width(self, width: impl IntoSignalF32) -> Frame<Self> {
         Frame::new(self).min_width(width)
     }
 
-    fn max_width(self, width: impl IntoSignalF32 + 'static) -> Frame<Self> {
+    fn max_width(self, width: impl IntoSignalF32) -> Frame<Self> {
         Frame::new(self).max_width(width)
     }
 
-    fn size(
-        self,
-        width: impl IntoSignalF32 + 'static,
-        height: impl IntoSignalF32 + 'static,
-    ) -> Frame<Self> {
+    fn size(self, width: impl IntoSignalF32, height: impl IntoSignalF32) -> Frame<Self> {
         Frame::new(self).width(width).height(height)
     }
 
-    fn padding_with(self, edge: impl IntoComputed<EdgeInsets>) -> Padding<Self> {
+    fn padding_with(self, edge: impl IntoSignal<EdgeInsets>) -> Padding<Self> {
         Padding::new(edge, self)
     }
 
@@ -145,7 +138,7 @@ pub trait ViewExt: View + Sized {
     }
 
     #[cfg(feature = "list")]
-    fn selected(self, is_selected: impl IntoComputed<bool>) -> Metadata<Selected, Self> {
+    fn selected(self, is_selected: impl IntoSignal<bool>) -> Metadata<Selected, Self> {
         Metadata::new(self, Selected(is_selected.into_computed()))
     }
 
@@ -165,7 +158,7 @@ pub trait ViewExt: View + Sized {
         Metadata::new(self, Scale::uniform_from(factor, anchor))
     }
 
-    fn rotation(self, angle: impl IntoComputed<Angle>) -> Metadata<Rotation, Self> {
+    fn rotation(self, angle: impl IntoSignal<Angle>) -> Metadata<Rotation, Self> {
         Metadata::new(self, Rotation::new(angle))
     }
 
@@ -177,11 +170,11 @@ pub trait ViewExt: View + Sized {
         Installed::new(self, plugin)
     }
 
-    fn hittable(self, enabled: impl IntoComputed<bool>) -> Metadata<Hittable, Self> {
+    fn hittable(self, enabled: impl IntoSignal<bool>) -> Metadata<Hittable, Self> {
         Metadata::new(self, Hittable::new(enabled))
     }
 
-    fn a11y_label(self, label: impl IntoComputed<Str>) -> Metadata<AccessibilityLabel, Self> {
+    fn a11y_label(self, label: impl IntoSignal<Str>) -> Metadata<AccessibilityLabel, Self> {
         Metadata::new(self, AccessibilityLabel::new(label))
     }
 
@@ -191,7 +184,7 @@ pub trait ViewExt: View + Sized {
 
     fn a11y_state(
         self,
-        state: impl IntoComputed<AccessibilityState>,
+        state: impl IntoSignal<AccessibilityState>,
     ) -> Metadata<AccessibilityStateSignal, Self> {
         Metadata::new(self, AccessibilityStateSignal::new(state))
     }

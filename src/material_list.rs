@@ -4,7 +4,7 @@ use core::fmt::{self, Debug};
 
 use crate::view_ext::ViewExt as _;
 use hydrolysis_style::theme::Chrome;
-use nami::{Binding, Computed, SignalExt as _, binding, signal::IntoComputed, zip};
+use nami::{Binding, Computed, SignalExt as _, binding, signal::IntoSignal, zip};
 use waterui_accessibility::AccessibilityState;
 use waterui_controls::label::{ErasedLabel, IntoLabel, Label};
 use waterui_controls::list::{ContentTags, List as WaterList, ListContent, ListItemSink, Untagged};
@@ -170,7 +170,7 @@ impl MaterialListItem {
     /// `md.comp.list.list-item.selected.container.color`
     /// (secondary-container) and assistive technology announces it.
     #[must_use]
-    pub fn selected(mut self, is_selected: impl IntoComputed<bool>) -> Self {
+    pub fn selected(mut self, is_selected: impl IntoSignal<bool>) -> Self {
         self.selected = Some(is_selected.into_computed());
         self
     }
