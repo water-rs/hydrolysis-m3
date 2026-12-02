@@ -10,7 +10,7 @@ use waterui::Identifiable;
 use waterui::component::list::{List, ListDelete, ListMove};
 use waterui::prelude::*;
 use waterui::reactive::binding;
-use waterui::reactive::collection::StateList;
+use waterui::reactive::collection::BindingList;
 use waterui_testing::{DragOptions, Role, UiBuilder};
 
 const ROW_COUNT: usize = 6;
@@ -24,7 +24,7 @@ struct Row {
 
 #[derive(Clone)]
 struct Fixture {
-    rows: StateList<Row>,
+    rows: BindingList<Row>,
     editing: Binding<bool>,
     /// Every reorder the backend committed, oldest first.
     moves: Rc<RefCell<Vec<(usize, usize)>>>,
@@ -38,7 +38,7 @@ impl Fixture {
             .map(|index| Row { id: index as u64 })
             .collect::<Vec<_>>();
         Self {
-            rows: StateList::from(rows),
+            rows: BindingList::from(rows),
             editing: binding(editing),
             moves: Rc::new(RefCell::new(Vec::new())),
             deletes: Rc::new(RefCell::new(Vec::new())),

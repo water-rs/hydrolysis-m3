@@ -8,7 +8,7 @@ use waterui::Identifiable;
 use waterui::component::list::{List, ListDelete, ListMove};
 use waterui::prelude::*;
 use waterui::reactive::binding;
-use waterui::reactive::collection::StateList;
+use waterui::reactive::collection::BindingList;
 use waterui_testing::{OffscreenApp, Role, UiBuilder};
 
 const ROW_COUNT: usize = 6;
@@ -21,7 +21,7 @@ struct Row {
 
 #[derive(Clone)]
 struct Fixture {
-    rows: StateList<Row>,
+    rows: BindingList<Row>,
     editing: Binding<bool>,
 }
 
@@ -40,7 +40,7 @@ fn move_row(ListMove(movement): ListMove<u64>, State(mut fixture): State<Fixture
 
 fn list_view(editing: bool) -> impl View {
     let fixture = Fixture {
-        rows: StateList::from(
+        rows: BindingList::from(
             (0..ROW_COUNT)
                 .map(|index| Row { id: index as u64 })
                 .collect::<Vec<_>>(),
