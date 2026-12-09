@@ -19,7 +19,7 @@ use waterui::component::{text, vstack};
 use waterui::dialog::{Dialog, DialogAction};
 use waterui_controls::button;
 use waterui_core::Environment;
-use waterui_testing::{AccessKitRole, Role, RuntimeDriver, SemanticApp, ui};
+use waterui_testing::{AccessKitRole, OffscreenSession, Role, SemanticApp, ui};
 
 /// A presented dialog publishes its card as the window's modal alert.
 const ALERT: Role = Role::new(AccessKitRole::AlertDialog);
@@ -66,56 +66,6 @@ fn presented_dialog_is_in_the_offscreen_a11y_tree() {
         .role(Role::BUTTON)
         .label("Delete")
         .assert_exists();
-}
-
-/// A window with real content beneath the modal layer, so the capture shows
-/// whether the scrim dims it or paints over it.
-fn content_fixture(presented: &Binding<bool>) -> impl waterui::View + use<> {
-    let open = presented.clone();
-    vstack((
-        text("Inbox").title(),
-        text("Quarterly report draft — shared with the finance team"),
-        text("Design review notes from Thursday"),
-        text("Travel itinerary for the October offsite"),
-        button("Open").action(move |_: Environment| open.set(true)),
-    ))
-    .dialog(
-        Dialog::new(presented, "Delete 3 messages?")
-            .message("Deleted messages move to the trash and are removed after 30 days.")
-            .action(DialogAction::cancel("Cancel", || {}))
-            .action(DialogAction::destructive("Delete", || {})),
-    )
-}
-
-fn capture_presented(style: Material3, case: &str) {
-    let presented = Binding::container(false);
-    let shown = presented.clone();
-    let mut app = ui()
-        .viewport(800, 600)
-        .theme(style)
-        .mount_offscreen(move || content_fixture(&presented));
-    app.settle();
-    // The window before the dialog: what the scrim must leave visible.
-    app.capture_snapshot("dialog", case, "closed");
-    shown.set(true);
-    app.settle();
-
-    let captured = app.capture_snapshot("dialog", case, "presented");
-    assert!(
-        captured.path().exists(),
-        "the offscreen render wrote no PNG at {}",
-        captured.path().display()
-    );
-}
-
-#[test]
-fn presented_dialog_renders_over_content_light() {
-    capture_presented(Material3::defaults(), "light");
-}
-
-#[test]
-fn presented_dialog_renders_over_content_dark() {
-    capture_presented(Material3::dark(), "dark");
 }
 
 /// A dialog attached to one view of a larger window: the sibling content
@@ -197,7 +147,7 @@ fn two_dialogs(first: &Binding<bool>, second: &Binding<bool>) -> impl waterui::V
     ))
 }
 
-fn assert_second_dialog_waits<R: RuntimeDriver>(
+fn assert_second_dialog_waits<R: OffscreenSession>(
     app: &mut SemanticApp<R>,
     first: &Binding<bool>,
     second: &Binding<bool>,

@@ -35,7 +35,7 @@ use waterui::layout::scroll::ScrollController;
 use waterui::reactive::collection::BindingList;
 use waterui::{Binding, View, ViewExt};
 use waterui_core::dynamic::watch;
-use waterui_testing::{DragOptions, OffscreenApp, Role, RuntimeDriver, SemanticApp, ui};
+use waterui_testing::{DragOptions, OffscreenApp, OffscreenSession, Role, SemanticApp, ui};
 
 /// Material's one-line list row: a scroll request landing on row `N` reports a
 /// `scroll_y` of `N * ROW_HEIGHT` on the rendered runtime.
@@ -96,7 +96,7 @@ fn frame_scroll_y(app: &OffscreenApp) -> f64 {
 
 /// The `messages` list's reported vertical offset: points offscreen, row
 /// units on the semantic runtime.
-fn scroll_y<R: RuntimeDriver>(app: &mut SemanticApp<R>) -> f64 {
+fn scroll_y<R: OffscreenSession>(app: &mut SemanticApp<R>) -> f64 {
     app.query()
         .role(Role::LIST)
         .label("messages")

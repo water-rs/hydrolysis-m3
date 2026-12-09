@@ -340,7 +340,7 @@ fn toolbar_view() -> NavigationView<impl View, impl NavigationToolbarItems> {
     )
 }
 
-fn assert_toolbar_items<R: waterui_testing::RuntimeDriver>(
+fn assert_toolbar_items<R: waterui_testing::OffscreenSession>(
     app: &mut waterui_testing::SemanticApp<R>,
 ) {
     app.settle();
