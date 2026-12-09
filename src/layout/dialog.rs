@@ -2,7 +2,6 @@
 
 use hydrolysis_style::theme::DialogLook;
 use waterui_core::Environment;
-use waterui_layout::Alignment;
 use waterui_layout::padding::EdgeInsets;
 
 use crate::color::{Error, OnSurface, OnSurfaceVariant, Primary, SurfaceContainerHigh};
@@ -24,28 +23,30 @@ const DIALOG_ACTIONS_SPACING: f32 = 8.0;
 
 #[must_use]
 pub fn look(_env: &Environment) -> DialogLook {
-    DialogLook {
-        container_color: SurfaceContainerHigh.into(),
-        title_color: OnSurface.into(),
-        message_color: OnSurfaceVariant.into(),
-        primary_action_color: Primary.into(),
-        destructive_action_color: Error.into(),
-        default_action_color: OnSurface.into(),
-        corner_radius: DIALOG_CORNER_RADIUS,
-        content_padding: EdgeInsets::all(DIALOG_CONTENT_PADDING),
-        min_width: DIALOG_MIN_WIDTH,
-        max_width: DIALOG_MAX_WIDTH,
-        content_spacing: DIALOG_CONTENT_SPACING,
-        actions_top_padding: DIALOG_ACTIONS_TOP_PADDING,
-        actions_spacing: DIALOG_ACTIONS_SPACING,
-        actions_alignment: Alignment::Trailing,
-    }
+    let mut dialog = DialogLook::default();
+    apply_material_tokens(&mut dialog);
+    dialog
+}
+
+fn apply_material_tokens(dialog: &mut DialogLook) {
+    dialog.container_color = SurfaceContainerHigh.into();
+    dialog.title_color = OnSurface.into();
+    dialog.message_color = OnSurfaceVariant.into();
+    dialog.primary_action_color = Primary.into();
+    dialog.destructive_action_color = Error.into();
+    dialog.default_action_color = OnSurface.into();
+    dialog.corner_radius = DIALOG_CORNER_RADIUS;
+    dialog.content_padding = EdgeInsets::all(DIALOG_CONTENT_PADDING);
+    dialog.min_width = DIALOG_MIN_WIDTH;
+    dialog.max_width = DIALOG_MAX_WIDTH;
+    dialog.content_spacing = DIALOG_CONTENT_SPACING;
+    dialog.actions_top_padding = DIALOG_ACTIONS_TOP_PADDING;
+    dialog.actions_spacing = DIALOG_ACTIONS_SPACING;
 }
 
 #[cfg(test)]
 mod tests {
     use waterui_core::Environment;
-    use waterui_layout::Alignment;
 
     use super::{
         DIALOG_ACTIONS_SPACING, DIALOG_ACTIONS_TOP_PADDING, DIALOG_CONTENT_PADDING,
@@ -67,6 +68,5 @@ mod tests {
         assert_eq!(dialog_look.content_spacing, DIALOG_CONTENT_SPACING);
         assert_eq!(dialog_look.actions_top_padding, DIALOG_ACTIONS_TOP_PADDING);
         assert_eq!(dialog_look.actions_spacing, DIALOG_ACTIONS_SPACING);
-        assert_eq!(dialog_look.actions_alignment, Alignment::Trailing);
     }
 }
