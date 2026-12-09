@@ -813,25 +813,6 @@ fn material_navigation_view_preserves_title_and_content_semantics(app: &mut Sema
     app.query().label("Inbox").assert_exists();
 }
 
-fn material_focused_text_field_view() -> impl View {
-    let name = Binding::container(Str::from("Hydrolysis"));
-    material_shell(TextField::new("Project", &name))
-}
-
-#[ignore = "captures a real Hydrolysis focused text field PNG for direct visual review"]
-#[waterui::test(
-    material_focused_text_field_view,
-    theme = hydrolysis_m3::Material3::defaults(),
-    viewport = (360, 320),
-    offscreen
-)]
-fn material_focused_text_field_snapshot(app: &mut OffscreenApp) {
-    app.query().role(Role::TEXT_INPUT).label("Project").focus();
-    let captured = app.capture_snapshot("material3-preview", "text-field-focused-caret", "focused");
-
-    assert!(captured.path().is_file());
-}
-
 fn collection_membership_view() -> impl View {
     use waterui::Identifiable;
     use waterui::component::ZStack;

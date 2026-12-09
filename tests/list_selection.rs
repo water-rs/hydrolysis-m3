@@ -66,13 +66,3 @@ fn only_the_selected_row_is_marked_selected(ui: UiBuilder) {
         .selected(true)
         .single();
 }
-
-/// Visual acceptance: the selected row carries the theme's selection fill and
-/// its content reads against that fill, while its neighbours are untouched.
-#[ignore = "writes a visual acceptance PNG for direct image review"]
-#[waterui::test(theme = hydrolysis_m3::Material3::defaults(), viewport = (400, 300))]
-fn the_selected_row_shows_its_selection_fill(ui: UiBuilder) {
-    let current = binding(Some(1));
-    let mut app = ui.mount_offscreen(move || selectable_list(current.clone()));
-    let _ = app.capture_snapshot("material3-preview", "list-selection", "second-selected");
-}

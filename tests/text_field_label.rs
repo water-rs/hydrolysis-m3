@@ -237,38 +237,3 @@ fn label_less_field_centres_its_input_text(app: &mut OffscreenApp) {
     );
     assert_run_centre_near(&runs, 0, height * 0.5, 2.5, "label-less input text");
 }
-
-/// Snapshot acceptance: the prompt-as-label field in its three states under
-/// both schemes. Ignored by default — it writes PNGs for direct image
-/// review.
-#[ignore = "writes visual acceptance PNG files for direct image review"]
-#[waterui::test(hidden_label_prompt_field, theme = hydrolysis_m3::Material3::defaults(), offscreen, viewport = (320, 120))]
-fn prompt_label_states_light(app: &mut OffscreenApp) {
-    capture_states(app, "light");
-}
-
-/// Snapshot acceptance, dark scheme.
-#[ignore = "writes visual acceptance PNG files for direct image review"]
-#[waterui::test(
-    hidden_label_prompt_field,
-    theme = hydrolysis_m3::Material3::with_colors(hydrolysis_m3::MaterialColorScheme::baseline_dark()),
-    offscreen,
-    viewport = (320, 120)
-)]
-fn prompt_label_states_dark(app: &mut OffscreenApp) {
-    capture_states(app, "dark");
-}
-
-fn capture_states(app: &mut OffscreenApp, scheme: &str) {
-    let _ = app.capture_snapshot("text-field", "label-placement", format!("{scheme}-empty"));
-    let field = app.query().role(Role::TEXT_INPUT).single();
-    field.focus(app);
-    app.pump_for(Duration::from_millis(600));
-    let _ = app.capture_snapshot("text-field", "label-placement", format!("{scheme}-focused"));
-    let field = app.query().role(Role::TEXT_INPUT).single();
-    field.set_text(app, "lorem ipsum");
-    app.pump_for(Duration::from_millis(600));
-    app.clear_ui_focus();
-    app.pump_for(Duration::from_millis(600));
-    let _ = app.capture_snapshot("text-field", "label-placement", format!("{scheme}-filled"));
-}
