@@ -22,6 +22,10 @@ use crate::dimensions::{
     MENU_WIDTH_PER_CHAR,
 };
 use crate::elevation::{MaterialElevationLevel, chrome_elevation};
+use crate::theme::density::MaterialDensity;
+
+/// Minimum density-adjusted menu row height.
+const MENU_DENSITY_MIN_ROW_HEIGHT: f32 = 32.0;
 
 /// The measures of a menu: rows 48 tall, padded 12 by 8, 112 to 280 wide,
 /// (`md.comp.menu.list-item.container.height`, `.leading-space` and the
@@ -40,6 +44,14 @@ pub const fn layout() -> MenuLayout {
     }
 }
 
+/// The measures of a menu adjusted for `density`.
+#[must_use]
+pub const fn layout_for_density(density: MaterialDensity) -> MenuLayout {
+    let mut layout = layout();
+    layout.row_height = density.adjust_height(MENU_ROW_HEIGHT, MENU_DENSITY_MIN_ROW_HEIGHT);
+    layout
+}
+
 /// The look of a menu in `spec`.
 ///
 /// The panel is `surface-container` on corner 4, raised to level 2
@@ -48,7 +60,9 @@ pub const fn layout() -> MenuLayout {
 /// selected row is `surface-container-highest`
 /// (`md.comp.filled-select.menu.list-item.selected.container.color`).
 pub fn look(_spec: MenuSpec, env: &Environment) -> MenuLook {
-    MenuLook::new(layout(), panel(env), separator(env)).selected_row(selected_row(env))
+    let density = MaterialDensity::from_env(env);
+    MenuLook::new(layout_for_density(density), panel(env), separator(env))
+        .selected_row(selected_row(env))
 }
 
 /// The panel: the `surface-container` fill on corner 4, raised to level 2.

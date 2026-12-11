@@ -25,7 +25,11 @@ use crate::color::{
 };
 use crate::icons::CheckmarkIcon;
 use crate::semantics::{conditional_color, interaction_chrome_radius, label_plain_text};
+use crate::theme::density::MaterialDensity;
 use crate::theme::typography;
+
+/// Minimum density-adjusted chip height so 18dp leading/trailing icons fit.
+const CHIP_DENSITY_MIN_HEIGHT: f32 = 24.0;
 
 const ASSIST_CHIP_CONTAINER_HEIGHT: f32 = 32.0;
 const ASSIST_CHIP_CONTAINER_SHAPE: f32 = 8.0;
@@ -111,17 +115,19 @@ where
     Action: FnMut(&Environment) -> Result<(), ExtractionError> + 'static,
     LabelColor: Default + Into<Color> + 'static,
 {
-    fn body(self, _env: &Environment) -> impl View {
+    fn body(self, env: &Environment) -> impl View {
         let mut action = self.action;
         let accessibility_label = self.accessibility_label.clone();
         let label_color: Color = LabelColor::default().into();
+        let height = MaterialDensity::from_env(env)
+            .adjust_height(ASSIST_CHIP_CONTAINER_HEIGHT, CHIP_DENSITY_MIN_HEIGHT);
         let label = self
             .label
             .font(typography::label_large())
             .foreground(label_color);
 
         label
-            .height(ASSIST_CHIP_CONTAINER_HEIGHT)
+            .height(height)
             .padding_with(EdgeInsets::new(
                 0.0,
                 ASSIST_CHIP_LEADING_SPACE,
@@ -292,8 +298,10 @@ where
     L: LabelKind,
     Action: FnMut(&Environment) -> Result<(), ExtractionError> + 'static,
 {
-    fn body(self, _env: &Environment) -> impl View {
+    fn body(self, env: &Environment) -> impl View {
         let mut action = self.action;
+        let height = MaterialDensity::from_env(env)
+            .adjust_height(FILTER_CHIP_CONTAINER_HEIGHT, CHIP_DENSITY_MIN_HEIGHT);
         let action = SharedAction::new(move |env: Environment| {
             action(&env).report_extraction();
         });
@@ -339,7 +347,7 @@ where
                 FILTER_CHIP_ICON_SIZE,
                 FILTER_CHIP_CHECKMARK_LINE_WIDTH,
             )
-            .container_height(FILTER_CHIP_CONTAINER_HEIGHT)
+            .container_height(height)
             .opacity(checkmark_opacity),
         )
         .width(checkmark_width);
@@ -351,7 +359,7 @@ where
                 .foreground(foreground),
         ))
         .spacing(FILTER_CHIP_ICON_LABEL_SPACE)
-        .height(FILTER_CHIP_CONTAINER_HEIGHT)
+        .height(height)
         .padding_with(EdgeInsets::new(
             0.0,
             FILTER_CHIP_WITH_ICON_LEADING_SPACE,
@@ -384,8 +392,10 @@ where
     Action: FnMut(&Environment) -> Result<(), ExtractionError> + 'static,
     RemoveAction: FnMut(&Environment) -> Result<(), ExtractionError> + 'static,
 {
-    fn body(self, _env: &Environment) -> impl View {
+    fn body(self, env: &Environment) -> impl View {
         let mut action = self.action;
+        let height = MaterialDensity::from_env(env)
+            .adjust_height(INPUT_CHIP_CONTAINER_HEIGHT, CHIP_DENSITY_MIN_HEIGHT);
         let action = SharedAction::new(move |env: Environment| {
             action(&env).report_extraction();
         });
@@ -416,7 +426,7 @@ where
             },
         ))
         .spacing(INPUT_CHIP_ICON_LABEL_SPACE)
-        .height(INPUT_CHIP_CONTAINER_HEIGHT)
+        .height(height)
         .padding_with(EdgeInsets::new(
             0.0,
             INPUT_CHIP_LEADING_SPACE,

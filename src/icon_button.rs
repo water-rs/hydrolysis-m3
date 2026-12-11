@@ -23,6 +23,7 @@ use crate::color::{
 };
 use crate::semantics::interaction_chrome;
 use crate::theme::colors::DISABLED_CONTAINER_OPACITY;
+use crate::theme::density::MaterialDensity;
 use waterui_controls::ControlSize;
 use waterui_controls::button::ButtonStyle;
 
@@ -37,6 +38,8 @@ const ICON_BUTTON_ICON_SIZE: f32 = 24.0;
 /// full target and draws its 40dp state layer centered inside.
 const ICON_BUTTON_TOUCH_TARGET_SIZE: f32 = 48.0;
 const ICON_BUTTON_OUTLINE_WIDTH: f32 = 1.0;
+/// Minimum total padding kept around an icon button's icon under density compression.
+const ICON_BUTTON_DENSITY_ICON_PADDING: f32 = 4.0;
 
 /// The geometry of one icon-button size.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -112,6 +115,20 @@ impl IconButtonSize {
     }
 }
 
+const fn density_adjusted_tokens(
+    tokens: IconButtonSizeTokens,
+    density: MaterialDensity,
+) -> IconButtonSizeTokens {
+    let min_state_layer = tokens.icon + ICON_BUTTON_DENSITY_ICON_PADDING;
+    let state_layer = density.adjust_height(tokens.state_layer, min_state_layer);
+    let container = density.adjust_height(tokens.container, state_layer);
+    IconButtonSizeTokens {
+        container,
+        state_layer,
+        ..tokens
+    }
+}
+
 /// The look of a semantic `Button` whose label is `IconOnly`.
 ///
 /// Every style except `Link` reserves the icon-button touch target — 48dp
@@ -129,7 +146,10 @@ impl IconButtonSize {
 #[must_use]
 pub fn look(spec: &ButtonSpec, env: &Environment) -> ButtonLook {
     let style = button::supported_style(spec.style());
-    let tokens = icon_button_size(spec.size()).tokens();
+    let tokens = density_adjusted_tokens(
+        icon_button_size(spec.size()).tokens(),
+        MaterialDensity::from_env(env),
+    );
     let shape = CornerShape::new(button::container_corners(pressed_corner_radius));
     let surface = match style {
         // md.comp.icon-button.filled.container.color = primary;
@@ -429,9 +449,9 @@ where
     Action: FnMut(&Environment) -> Result<(), ExtractionError> + 'static,
     Tokens: IconButtonVariantTokens,
 {
-    fn body(self, _env: &Environment) -> impl View {
+    fn body(self, env: &Environment) -> impl View {
         let mut action = self.action;
-        let size = self.size.tokens();
+        let size = density_adjusted_tokens(self.size.tokens(), MaterialDensity::from_env(env));
 
         self.content
             .foreground(Tokens::icon_color())

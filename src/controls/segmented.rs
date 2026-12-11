@@ -24,13 +24,19 @@ use waterui_interaction::interaction::InteractionState;
 
 use crate::color::{OnSecondaryContainer, OnSurface, Outline, SecondaryContainer};
 use crate::controls::button::disabled_paint;
+#[cfg(test)]
+use crate::dimensions::PICKER_SEGMENTED_CONTAINER_RADIUS;
 use crate::dimensions::{
-    PICKER_LABEL_SPACING, PICKER_SEGMENTED_CONTAINER_RADIUS, PICKER_SEGMENTED_HORIZONTAL_INSET,
-    PICKER_SEGMENTED_MIN_HEIGHT, PICKER_SEGMENTED_MIN_WIDTH, PICKER_SEGMENTED_OUTLINE_WIDTH,
+    PICKER_LABEL_SPACING, PICKER_SEGMENTED_HORIZONTAL_INSET, PICKER_SEGMENTED_MIN_HEIGHT,
+    PICKER_SEGMENTED_MIN_WIDTH, PICKER_SEGMENTED_OUTLINE_WIDTH,
 };
 use crate::semantics::{focus_indicator, state_layer};
 use crate::theme::colors::{DISABLED_CONTAINER_OPACITY, DISABLED_CONTENT_OPACITY};
+use crate::theme::density::MaterialDensity;
 use crate::theme::{motion, typography};
+
+/// Minimum segmented picker row height under density compression.
+const SEGMENTED_DENSITY_MIN_HEIGHT: f32 = 24.0;
 
 /// A segment's shape over the segment, and its paint.
 type ShapePart = Custom<Segment, (Driven<RoundedRect, Segment>, Driven<Paint, Segment>)>;
@@ -42,8 +48,12 @@ type ShapePart = Custom<Segment, (Driven<RoundedRect, Segment>, Driven<Paint, Se
 /// outline is `outline`, and a disabled picker draws its outline at
 /// on-surface 12%, its selected container likewise and its labels at 38%.
 pub fn look(spec: &SegmentedSpec, env: &Environment) -> SegmentedLook {
+    let density = MaterialDensity::from_env(env);
+    let row_height =
+        density.adjust_height(PICKER_SEGMENTED_MIN_HEIGHT, SEGMENTED_DENSITY_MIN_HEIGHT);
+    let corner_radius = f64::from(row_height) * 0.5;
     let layout = SegmentedLayout {
-        row_height: PICKER_SEGMENTED_MIN_HEIGHT,
+        row_height,
         label_padding: Vec2::new(PICKER_SEGMENTED_HORIZONTAL_INSET, 0.0),
         minimum_segment_width: PICKER_SEGMENTED_MIN_WIDTH,
         minimum_width: PICKER_SEGMENTED_MIN_WIDTH,
@@ -55,10 +65,10 @@ pub fn look(spec: &SegmentedSpec, env: &Environment) -> SegmentedLook {
     let label = SegmentLabel::new(typography::label_large(), label_color());
     SegmentedLook::new(layout, label, motion::chrome())
         .hit(motion::hit_region())
-        .part(container(env))
+        .part(container(corner_radius, env))
         .part(separators(spec.segment_count(), env))
-        .segment_chrome(segment_chrome)
-        .segment_part(selected_container(env))
+        .segment_chrome(move |segment, selected| segment_chrome(segment, selected, corner_radius))
+        .segment_part(selected_container(corner_radius, env))
 }
 
 /// A segment's label colour: `on-secondary-container` while selected,
@@ -80,8 +90,7 @@ fn label_color() -> Driven<Color, Segment> {
 /// outside edge of each end segment takes the group's full rounding — the
 /// first item rounds its leading corners, the last its trailing corners, and
 /// middle items stay square against the separator strokes.
-const fn segment_radii(segment: Segment) -> RoundedRectRadii {
-    let radius = PICKER_SEGMENTED_CONTAINER_RADIUS;
+const fn segment_radii_for(segment: Segment, radius: f64) -> RoundedRectRadii {
     match (segment.is_first(), segment.is_last()) {
         (true, true) => RoundedRectRadii::new(radius, radius, radius, radius),
         (true, false) => RoundedRectRadii::new(radius, 0.0, 0.0, radius),
@@ -90,10 +99,15 @@ const fn segment_radii(segment: Segment) -> RoundedRectRadii {
     }
 }
 
+#[cfg(test)]
+const fn segment_radii(segment: Segment) -> RoundedRectRadii {
+    segment_radii_for(segment, PICKER_SEGMENTED_CONTAINER_RADIUS)
+}
+
 /// The segment's frame in its own shape.
-fn segment_shape() -> Driven<RoundedRect, Segment> {
-    Driven::new(|inputs: &Inputs<'_, Segment>| {
-        RoundedRect::from_rect(inputs.frame, segment_radii(*inputs.value))
+fn segment_shape(radius: f64) -> Driven<RoundedRect, Segment> {
+    Driven::new(move |inputs: &Inputs<'_, Segment>| {
+        RoundedRect::from_rect(inputs.frame, segment_radii_for(*inputs.value, radius))
     })
 }
 
@@ -111,13 +125,13 @@ fn outline_paint(env: &Environment) -> Driven<Paint, SegmentedValue> {
 }
 
 /// The outline around the row.
-fn container(env: &Environment) -> Custom<SegmentedValue, (Driven<Paint, SegmentedValue>,)> {
-    Custom::new((outline_paint(env),), |recorder, frame, (paint,)| {
+fn container(
+    radius: f64,
+    env: &Environment,
+) -> Custom<SegmentedValue, (Driven<Paint, SegmentedValue>,)> {
+    Custom::new((outline_paint(env),), move |recorder, frame, (paint,)| {
         recorder.stroke(
-            RoundedRect::from_rect(
-                frame,
-                RoundedRectRadii::from_single_radius(PICKER_SEGMENTED_CONTAINER_RADIUS),
-            ),
+            RoundedRect::from_rect(frame, RoundedRectRadii::from_single_radius(radius)),
             Stroke::new(f64::from(PICKER_SEGMENTED_OUTLINE_WIDTH)),
             paint,
         );
@@ -156,7 +170,7 @@ fn separators(
 
 /// The selected segment's container: `secondary-container`, on-surface at
 /// 12% while disabled, nothing while unselected.
-fn selected_container(env: &Environment) -> ShapePart {
+fn selected_container(radius: f64, env: &Environment) -> ShapePart {
     let paint = Driven::follow(
         zip(
             Color::from(SecondaryContainer).resolve(env),
@@ -173,7 +187,7 @@ fn selected_container(env: &Environment) -> ShapePart {
         },
     );
     Custom::new(
-        (segment_shape(), paint),
+        (segment_shape(radius), paint),
         |recorder, _frame, (shape, paint)| recorder.fill(shape, paint),
     )
 }
@@ -188,7 +202,7 @@ fn selected_container(env: &Environment) -> ShapePart {
     clippy::needless_pass_by_value,
     reason = "`SegmentedLook::segment_chrome` fixes the callback signature, which hands the flag over by value"
 )]
-fn segment_chrome(segment: Segment, selected: Computed<bool>) -> Chrome {
+fn segment_chrome(segment: Segment, selected: Computed<bool>, radius: f64) -> Chrome {
     let tint = Color::from_signal(selected.map(|selected| {
         if selected {
             Color::from(OnSecondaryContainer)
@@ -197,7 +211,9 @@ fn segment_chrome(segment: Segment, selected: Computed<bool>) -> Chrome {
         }
     }));
     Chrome::new(
-        Surface::clear(CornerShape::new(Corners::from(segment_radii(segment)))),
+        Surface::clear(CornerShape::new(Corners::from(segment_radii_for(
+            segment, radius,
+        )))),
         state_layer(tint),
         PressFeedback::new().ripple(motion::ripple()),
         focus_indicator(),

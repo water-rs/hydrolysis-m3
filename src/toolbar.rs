@@ -19,10 +19,13 @@ use waterui_shape::{Capsule, ShapeExt as _};
 
 use crate::color::{OnPrimaryContainer, OnSurface, PrimaryContainer, SurfaceContainer};
 use crate::elevation::{MaterialElevationLevel, material_elevation};
+use crate::theme::density::MaterialDensity;
 
 /// `FloatingToolbarTokens.ContainerHeight` and `DockedToolbarTokens
 /// .ContainerHeight`, which agree.
 const CONTAINER_HEIGHT: f32 = 64.0;
+/// Minimum density-adjusted toolbar container height.
+const TOOLBAR_DENSITY_MIN_HEIGHT: f32 = 40.0;
 /// `FloatingToolbarTokens.ContainerLeadingSpace` / `ContainerTrailingSpace`.
 const FLOATING_HORIZONTAL_SPACE: f32 = 8.0;
 /// `FloatingToolbarTokens.ContainerBetweenSpace`.
@@ -105,11 +108,13 @@ impl<Actions> View for FloatingToolbar<Actions>
 where
     Actions: ViewSequence,
 {
-    fn body(self, _env: &Environment) -> impl View {
+    fn body(self, env: &Environment) -> impl View {
         let style = self.style;
+        let height = MaterialDensity::from_env(env)
+            .adjust_height(CONTAINER_HEIGHT, TOOLBAR_DENSITY_MIN_HEIGHT);
         material_elevation(
             MaterialElevationLevel::LEVEL3,
-            CONTAINER_HEIGHT / 2.0,
+            height / 2.0,
             waterui_layout::stack::hstack(self.actions)
                 .spacing(FLOATING_BETWEEN_SPACE)
                 .padding_with(EdgeInsets::new(
@@ -118,7 +123,7 @@ where
                     0.0,
                     FLOATING_HORIZONTAL_SPACE,
                 ))
-                .height(CONTAINER_HEIGHT)
+                .height(height)
                 .foreground(style.content_color())
                 // `FloatingToolbarTokens.ContainerShape` is `CornerFull`, which a
                 // capsule is by construction at any height.
@@ -170,7 +175,9 @@ impl<Actions> View for DockedToolbar<Actions>
 where
     Actions: ViewSequence,
 {
-    fn body(self, _env: &Environment) -> impl View {
+    fn body(self, env: &Environment) -> impl View {
+        let height = MaterialDensity::from_env(env)
+            .adjust_height(CONTAINER_HEIGHT, TOOLBAR_DENSITY_MIN_HEIGHT);
         // `DockedToolbarTokens.ContainerShape` is `CornerNone`: it is flush
         // against its edge, so it takes no corner and no external padding.
         waterui_layout::stack::hstack(self.actions)
@@ -181,7 +188,7 @@ where
                 0.0,
                 DOCKED_HORIZONTAL_SPACE,
             ))
-            .height(CONTAINER_HEIGHT)
+            .height(height)
             .max_width(f32::INFINITY)
             .foreground(OnSurface)
             .background(SurfaceContainer)

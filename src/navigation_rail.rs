@@ -27,6 +27,7 @@ use crate::color::{
     OnSecondaryContainer, OnSurfaceVariant, Secondary, SecondaryContainer, Surface,
 };
 use crate::semantics::{conditional_color, conditional_font, interaction_chrome_radius};
+use crate::theme::density::MaterialDensity;
 use crate::theme::typography;
 
 /// `NavigationRailCollapsedTokens.ContainerWidth`.
@@ -66,6 +67,11 @@ const COLLAPSED_ICON_LABEL_SPACE: f32 = 4.0;
 /// `NavigationRailItemHeight` — the collapsed item's minimum height, which
 /// Compose derives from `ActiveIndicatorWidth`.
 const COLLAPSED_ITEM_HEIGHT: f32 = 56.0;
+/// Minimum density-adjusted height for navigation rail items.
+const NAV_RAIL_DENSITY_MIN_ITEM_HEIGHT: f32 = 36.0;
+/// Minimum density-adjusted height for the collapsed active indicator pill so
+/// the 24dp icon keeps vertical clearance.
+const NAV_RAIL_COLLAPSED_INDICATOR_MIN_HEIGHT: f32 = ITEM_ICON_SIZE + 4.0;
 
 /// How wide the rail stands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -249,8 +255,9 @@ where
     Icon: Clone + View + 'static,
     Action: FnMut(&Environment) -> Result<(), ExtractionError> + 'static,
 {
-    fn body(self, _env: &Environment) -> impl View {
+    fn body(self, env: &Environment) -> impl View {
         let mut action = self.action;
+        let density = MaterialDensity::from_env(env);
         let accessibility_label = self.accessibility_label.clone();
         let accessibility_state = self
             .selected
@@ -295,6 +302,11 @@ where
         // Expanded lays the label beside the icon inside one pill; collapsed
         // stacks it beneath, so only the icon sits on the active indicator.
         let content = if self.layout.is_expanded() {
+            let item_height = density.adjust_height(ITEM_HEIGHT, NAV_RAIL_DENSITY_MIN_ITEM_HEIGHT);
+            let indicator_height = density.adjust_height(
+                EXPANDED_ACTIVE_INDICATOR_HEIGHT,
+                NAV_RAIL_DENSITY_MIN_ITEM_HEIGHT,
+            );
             OneOf2::A(
                 waterui_layout::stack::hstack((icon, label))
                     .spacing(ACTIVE_INDICATOR_ICON_LABEL_SPACE)
@@ -304,16 +316,21 @@ where
                         0.0,
                         ACTIVE_INDICATOR_HORIZONTAL_SPACE,
                     ))
-                    // The indicator pill is 56dp tall; the item itself is 64dp.
-                    .height(EXPANDED_ACTIVE_INDICATOR_HEIGHT)
+                    .height(indicator_height)
                     .background(Capsule.fill(indicator_color))
                     .install(interaction_chrome_radius(
                         state_layer_color,
-                        EXPANDED_ACTIVE_INDICATOR_HEIGHT / 2.0,
+                        indicator_height / 2.0,
                     ))
-                    .height(ITEM_HEIGHT),
+                    .height(item_height),
             )
         } else {
+            let item_height =
+                density.adjust_height(COLLAPSED_ITEM_HEIGHT, NAV_RAIL_DENSITY_MIN_ITEM_HEIGHT);
+            let indicator_height = density.adjust_height(
+                COLLAPSED_ACTIVE_INDICATOR_HEIGHT,
+                NAV_RAIL_COLLAPSED_INDICATOR_MIN_HEIGHT,
+            );
             OneOf2::B(
                 waterui_layout::stack::vstack((
                     // The whole item is selectable, but only the indicator pill
@@ -324,17 +341,17 @@ where
                         Capsule
                             .fill(indicator_color)
                             .width(COLLAPSED_ACTIVE_INDICATOR_WIDTH)
-                            .height(COLLAPSED_ACTIVE_INDICATOR_HEIGHT),
+                            .height(indicator_height),
                         icon,
                     ))
                     .install(interaction_chrome_radius(
                         state_layer_color,
-                        COLLAPSED_ACTIVE_INDICATOR_HEIGHT / 2.0,
+                        indicator_height / 2.0,
                     )),
                     label,
                 ))
                 .spacing(COLLAPSED_ICON_LABEL_SPACE)
-                .height(COLLAPSED_ITEM_HEIGHT),
+                .height(item_height),
             )
         };
 

@@ -83,6 +83,13 @@ use crate::dimensions::{
 use crate::dimensions::{INPUT_SELECTION_OPACITY, InputFieldSizeTokens, input_field_size_tokens};
 use crate::semantics::gather;
 use crate::theme::colors::DISABLED_CONTENT_OPACITY;
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+use crate::theme::density::MaterialDensity;
 use crate::theme::motion;
 use crate::theme::motion::HOVER_STATE_LAYER_OPACITY;
 #[cfg(any(
@@ -93,6 +100,51 @@ use crate::theme::motion::HOVER_STATE_LAYER_OPACITY;
 ))]
 use crate::theme::typography;
 
+/// Minimum container height a text field keeps under density compression.
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+const INPUT_FIELD_DENSITY_MIN_HEIGHT: f32 = 36.0;
+
+/// Minimum vertical inset and floating-label top inset kept under density compression.
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+const INPUT_FIELD_DENSITY_MIN_VERTICAL_INSET: f32 = 2.0;
+
+/// Adjusts text field vertical metrics for `density` while preserving floating-label legibility.
+#[cfg(any(
+    feature = "text-field",
+    feature = "secure-field",
+    feature = "date-picker",
+    feature = "color-picker"
+))]
+const fn density_adjusted_tokens(
+    tokens: InputFieldSizeTokens,
+    density: MaterialDensity,
+) -> InputFieldSizeTokens {
+    let min_height = density.adjust_height(tokens.min_height, INPUT_FIELD_DENSITY_MIN_HEIGHT);
+    let applied_delta = min_height - tokens.min_height;
+    let vertical_inset = applied_delta
+        .mul_add(0.5, tokens.vertical_inset)
+        .max(INPUT_FIELD_DENSITY_MIN_VERTICAL_INSET);
+    let label_float_top = applied_delta
+        .mul_add(0.5, tokens.label_float_top)
+        .max(INPUT_FIELD_DENSITY_MIN_VERTICAL_INSET);
+    InputFieldSizeTokens {
+        min_height,
+        vertical_inset,
+        label_float_top,
+        ..tokens
+    }
+}
+
 /// The look of a text field or a secure field in `spec`.
 #[cfg(any(
     feature = "text-field",
@@ -101,7 +153,10 @@ use crate::theme::typography;
     feature = "color-picker"
 ))]
 pub fn look(spec: &TextFieldSpec, env: &Environment) -> TextFieldLook {
-    let tokens = input_field_size_tokens(spec.size());
+    let tokens = density_adjusted_tokens(
+        input_field_size_tokens(spec.size()),
+        MaterialDensity::from_env(env),
+    );
     let font = field_font(spec.size());
     TextFieldLook::new(
         container(env),

@@ -24,7 +24,13 @@ use crate::dimensions::{
 use crate::elevation::{MaterialElevationLevel, chrome_elevation};
 use crate::semantics::{focus_indicator, state_layer};
 use crate::theme::colors::{DISABLED_CONTAINER_OPACITY, DISABLED_CONTENT_OPACITY};
+use crate::theme::density::MaterialDensity;
 use crate::theme::{motion, typography};
+
+/// Minimum container height a button keeps under density compression.
+const BUTTON_DENSITY_MIN_HEIGHT: f64 = 24.0;
+/// Minimum vertical content padding a button keeps under density compression.
+const BUTTON_DENSITY_MIN_VERTICAL_PADDING: f32 = 2.0;
 
 /// `style` when this theme implements it. `ButtonStyle` is `#[non_exhaustive]`,
 /// so a variant added to the framework after this theme is a contract
@@ -95,10 +101,17 @@ pub fn look(spec: &ButtonSpec, env: &Environment) -> ButtonLook {
         look.padding(BUTTON_LINK_HORIZONTAL_PADDING, BUTTON_LINK_VERTICAL_PADDING)
     } else {
         let tokens = button_size_tokens(spec.size());
-        look.padding(tokens.horizontal_space, BUTTON_TEXT_VERTICAL_PADDING)
+        let density = MaterialDensity::from_env(env);
+        let container_height =
+            density.adjust_height_f64(tokens.container_height, BUTTON_DENSITY_MIN_HEIGHT);
+        let vertical_padding = density
+            .height_delta()
+            .mul_add(0.5, BUTTON_TEXT_VERTICAL_PADDING)
+            .max(BUTTON_DENSITY_MIN_VERTICAL_PADDING);
+        look.padding(tokens.horizontal_space, vertical_padding)
             .minimum_size(hydrolysis_style::draw::kurbo::Size::new(
                 BUTTON_MIN_WIDTH,
-                tokens.container_height,
+                container_height,
             ))
     }
 }

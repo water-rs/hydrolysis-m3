@@ -66,6 +66,11 @@ pub trait ViewExt: View + Sized {
         Frame::new(self).height(height)
     }
 
+    #[cfg(feature = "list")]
+    fn min_height(self, height: impl IntoSignalF32) -> Frame<Self> {
+        Frame::new(self).min_height(height)
+    }
+
     fn min_width(self, width: impl IntoSignalF32) -> Frame<Self> {
         Frame::new(self).min_width(width)
     }
