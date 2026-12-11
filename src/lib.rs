@@ -201,6 +201,7 @@ pub use theme::colors::{
     MaterialColorMode, MaterialColorScheme, MaterialColorSchemes, MaterialColorSource,
     MaterialContrastLevel, MaterialRoleColor,
 };
+pub use theme::density::{MaterialDensity, MaterialDensityExt, material_density};
 /// The Material Design 3 motion token scale — the duration and easing tokens
 /// this theme's component motion is built from, re-exported so app and backend
 /// code can animate on the same scale instead of re-deriving the numbers.
@@ -227,12 +228,14 @@ pub use tooltip::{PlainTooltip, RichTooltip, TooltipAnchor, plain_tooltip, rich_
 /// original's signal.
 pub struct Material3 {
     colors: Material3Colors,
+    density: MaterialDensity,
 }
 
 impl Clone for Material3 {
     fn clone(&self) -> Self {
         Self {
             colors: self.colors.clone(),
+            density: self.density,
         }
     }
 }
@@ -278,6 +281,7 @@ impl Material3 {
                 dark: MaterialColorScheme::baseline_dark(),
                 scheme: OnceCell::new(),
             },
+            density: MaterialDensity::Default,
         }
     }
 
@@ -292,6 +296,7 @@ impl Material3 {
     pub const fn with_colors(colors: MaterialColorScheme) -> Self {
         Self {
             colors: Material3Colors::Static(colors),
+            density: MaterialDensity::Default,
         }
     }
 
@@ -331,6 +336,19 @@ impl Material3 {
     #[must_use]
     pub fn colors(&self) -> MaterialColorScheme {
         self.colors.current()
+    }
+
+    /// Sets the global Material Design 3 density scale for this style.
+    #[must_use]
+    pub const fn with_density(mut self, density: MaterialDensity) -> Self {
+        self.density = density;
+        self
+    }
+
+    /// Returns the global Material Design 3 density scale configured on this style.
+    #[must_use]
+    pub const fn density(&self) -> MaterialDensity {
+        self.density
     }
 }
 
@@ -379,6 +397,7 @@ impl hydrolysis_style::Style for Material3 {
                 insert_dynamic_tokens(env, scheme, *light, *dark);
             }
         }
+        env.insert(self.density);
     }
 }
 

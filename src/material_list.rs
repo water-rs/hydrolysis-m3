@@ -23,11 +23,14 @@ use waterui_shape::{RoundedRectangle, ShapeExt as _};
 use crate::color::{OnSecondaryContainer, OnSurface, OnSurfaceVariant, SecondaryContainer};
 use crate::dimensions::{LIST_ONE_LINE_ROW_HEIGHT, LIST_VERTICAL_INSET};
 use crate::semantics::{interaction_chrome, label_plain_text};
+use crate::theme::density::MaterialDensity;
 use crate::theme::typography;
 
 const LIST_CONTAINER_TOP_SPACE: f32 = 8.0;
 const LIST_CONTAINER_BOTTOM_SPACE: f32 = 8.0;
 const LIST_ITEM_TWO_LINE_CONTAINER_HEIGHT: f32 = 72.0;
+const LIST_ITEM_ONE_LINE_DENSITY_MIN_HEIGHT: f32 = 32.0;
+const LIST_ITEM_TWO_LINE_DENSITY_MIN_HEIGHT: f32 = 48.0;
 const LIST_ITEM_SLOT_GAP: f32 = 16.0;
 /// `md.comp.list.list-item.leading-icon.expressive.size`.
 const LIST_ITEM_LEADING_ICON_SIZE: f32 = 20.0;
@@ -175,13 +178,32 @@ impl MaterialListItem {
         self
     }
 
-    fn row_view(self) -> AnyView {
-        let height = if self.supporting_text.is_some() {
-            LIST_ITEM_TWO_LINE_CONTAINER_HEIGHT
+    const fn content_min_height(has_supporting_text: bool, density: MaterialDensity) -> f32 {
+        let (base_height, min_height) = if has_supporting_text {
+            (
+                LIST_ITEM_TWO_LINE_CONTAINER_HEIGHT,
+                LIST_ITEM_TWO_LINE_DENSITY_MIN_HEIGHT,
+            )
         } else {
-            LIST_ONE_LINE_ROW_HEIGHT
+            (
+                LIST_ONE_LINE_ROW_HEIGHT,
+                LIST_ITEM_ONE_LINE_DENSITY_MIN_HEIGHT,
+            )
         };
-        let content_height = LIST_VERTICAL_INSET.mul_add(-2.0, height);
+        let height = density.adjust_height(base_height, min_height);
+        let vertical_inset = crate::layout::list::row_vertical_inset_for_density(
+            LIST_ONE_LINE_ROW_HEIGHT,
+            LIST_VERTICAL_INSET,
+            density,
+        );
+        vertical_inset.mul_add(-2.0, height).max(0.0)
+    }
+
+    fn row_view(self, env: &Environment) -> AnyView {
+        let content_min_height = Self::content_min_height(
+            self.supporting_text.is_some(),
+            MaterialDensity::from_env(env),
+        );
         let headline = self
             .headline
             .font(typography::body_large())
@@ -223,7 +245,7 @@ impl MaterialListItem {
             None => AnyView::new(hstack((text_content, spacer(), trailing_content)).spacing(0.0)),
         };
         let item = content
-            .height(content_height)
+            .min_height(content_min_height)
             .a11y_label(self.accessibility_label);
 
         // md.comp.list.list-item.container.*-state.expressive.shape: the
@@ -331,8 +353,8 @@ impl<Tag> ContentTags<Tag> for MaterialListItem {
 }
 
 impl View for MaterialListItem {
-    fn body(self, _env: &Environment) -> impl View {
-        self.row_view()
+    fn body(self, env: &Environment) -> impl View {
+        self.row_view(env)
     }
 }
 

@@ -16,6 +16,12 @@ use crate::dimensions::{
     TABLE_CELL_HORIZONTAL_PADDING, TABLE_CELL_VERTICAL_INSET, TABLE_HEADER_HEIGHT,
     TABLE_MIN_COLUMN_WIDTH, TABLE_OUTLINE_WIDTH, TABLE_ROW_HEIGHT,
 };
+use crate::theme::density::MaterialDensity;
+
+/// Minimum density-adjusted height for table headers and rows.
+const TABLE_DENSITY_MIN_HEIGHT: f32 = 32.0;
+/// Minimum vertical inset a table cell keeps under density compression.
+const TABLE_DENSITY_MIN_VERTICAL_INSET: f32 = 4.0;
 
 pub const fn metrics() -> TableMetrics {
     TableMetrics::new(
@@ -28,11 +34,32 @@ pub const fn metrics() -> TableMetrics {
     )
 }
 
+/// Table layout metrics adjusted for `density`.
+#[must_use]
+pub const fn metrics_for_density(density: MaterialDensity) -> TableMetrics {
+    let base = metrics();
+    let header_height = density.adjust_height(base.header_height(), TABLE_DENSITY_MIN_HEIGHT);
+    let row_height = density.adjust_height(base.row_height(), TABLE_DENSITY_MIN_HEIGHT);
+    let row_delta = row_height - base.row_height();
+    let cell_vertical_inset = row_delta
+        .mul_add(0.5, base.cell_vertical_inset())
+        .max(TABLE_DENSITY_MIN_VERTICAL_INSET);
+    TableMetrics::new(
+        base.min_column_width(),
+        base.cell_horizontal_padding(),
+        cell_vertical_inset,
+        header_height,
+        row_height,
+        base.outline_width(),
+    )
+}
+
 /// The look of a table: `surface` behind the body and the header, cells
 /// bordered and columns separated by `outline-variant` hairlines.
 pub fn look(env: &Environment) -> TableLook {
+    let density = MaterialDensity::from_env(env);
     TableLook::new(
-        metrics(),
+        metrics_for_density(density),
         fill(env),
         fill(env),
         cell_border(env),

@@ -48,16 +48,26 @@ use crate::semantics::focus_indicator;
 #[cfg(feature = "picker")]
 use crate::theme::colors::DISABLED_CONTAINER_OPACITY;
 use crate::theme::colors::DISABLED_CONTENT_OPACITY;
+use crate::theme::density::MaterialDensity;
 #[cfg(feature = "picker")]
 use crate::theme::motion::{self, HOVER_STATE_LAYER_OPACITY};
 use crate::theme::typography;
+
+/// Minimum field height a menu picker keeps under density compression.
+const PICKER_DENSITY_MIN_HEIGHT: f32 = 36.0;
+/// Minimum vertical inset a menu picker keeps under density compression.
+const PICKER_DENSITY_MIN_VERTICAL_INSET: f32 = 2.0;
+/// Minimum row height a wheel picker drum keeps under density compression.
+#[cfg(feature = "picker")]
+const PICKER_WHEEL_DENSITY_MIN_ROW_HEIGHT: f32 = 24.0;
 
 /// The look of a menu picker's field in `spec`.
 ///
 /// The selected value reads in `body-large` over `on-surface`
 /// (`md.comp.filled-select.text-field.input-text.*`).
 pub fn look(_spec: &PickerSpec, env: &Environment) -> MenuPickerLook {
-    MenuPickerLook::new(chrome(env), layout()).value(
+    let density = MaterialDensity::from_env(env);
+    MenuPickerLook::new(chrome(env), layout_for_density(density)).value(
         Label::new()
             .font(typography::body_large())
             .color(Color::from(OnSurface)),
@@ -113,12 +123,14 @@ pub fn wheel(spec: &PickerSpec, env: &Environment) -> WheelPickerLook {
     )
     .pointer_only();
     let disabled_text = Color::from(OnSurface.with_opacity(DISABLED_CONTENT_OPACITY));
+    let density = MaterialDensity::from_env(env);
+    let row_height = density.adjust_height(tokens.row_height, PICKER_WHEEL_DENSITY_MIN_ROW_HEIGHT);
     WheelPickerLook::new(
         drum,
         selection_band,
         WheelPickerLayout {
             min_width: tokens.min_width,
-            row_height: tokens.row_height,
+            row_height,
             visible_rows: PICKER_WHEEL_VISIBLE_ROWS,
             horizontal_inset: tokens.horizontal_inset,
             label_spacing: PICKER_LABEL_SPACING,
@@ -152,6 +164,18 @@ const fn layout() -> MenuPickerLayout {
         indicator_space: PICKER_INDICATOR_SPACE,
         popup_gap: PICKER_MENU_POPUP_TOP_SPACING,
     }
+}
+
+/// The measures of the menu picker field adjusted for `density`.
+const fn layout_for_density(density: MaterialDensity) -> MenuPickerLayout {
+    let mut layout = layout();
+    let min_height = density.adjust_height(PICKER_MIN_HEIGHT, PICKER_DENSITY_MIN_HEIGHT);
+    let applied_delta = min_height - PICKER_MIN_HEIGHT;
+    layout.min_height = min_height;
+    layout.vertical_inset = applied_delta
+        .mul_add(0.5, PICKER_VERTICAL_INSET)
+        .max(PICKER_DENSITY_MIN_VERTICAL_INSET);
+    layout
 }
 
 /// The field's chrome: the filled text field's container

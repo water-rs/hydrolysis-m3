@@ -35,7 +35,13 @@ use crate::dimensions::{
 };
 use crate::elevation::{MaterialElevationLevel, cast_shadows};
 use crate::icon_paths::{self, IconGrid};
+use crate::theme::density::MaterialDensity;
 use crate::theme::motion;
+
+/// Minimum density-adjusted height for list rows and section bands.
+const LIST_DENSITY_MIN_HEIGHT: f32 = 32.0;
+/// Minimum vertical inset a list row keeps under density compression.
+const LIST_DENSITY_MIN_VERTICAL_INSET: f32 = 2.0;
 
 /// The icon a trailing control draws, over its chrome's frame.
 type Icon = Custom<(), (Driven<Paint>,)>;
@@ -225,6 +231,64 @@ pub fn style_metrics_for(style: ListStyle) -> ListStyleMetrics {
     }
 }
 
+/// Computes a list row's vertical inset adjusted proportionally for `density`.
+pub const fn row_vertical_inset_for_density(
+    base_row_height: f32,
+    base_vertical_inset: f32,
+    density: MaterialDensity,
+) -> f32 {
+    let adjusted_row_height = density.adjust_height(
+        base_row_height,
+        LIST_DENSITY_MIN_HEIGHT.min(base_row_height),
+    );
+    let applied_delta = adjusted_row_height - base_row_height;
+    applied_delta
+        .mul_add(0.5, base_vertical_inset)
+        .max(LIST_DENSITY_MIN_VERTICAL_INSET)
+}
+
+/// Adjusts list row and section heights in `base` for `density`.
+const fn adjust_metrics_for_density(base: ListMetrics, density: MaterialDensity) -> ListMetrics {
+    let base_row = base.one_line_row_height();
+    let row_height = density.adjust_height(base_row, LIST_DENSITY_MIN_HEIGHT.min(base_row));
+    let vertical_inset = row_vertical_inset_for_density(base_row, base.vertical_inset(), density);
+    let base_header = base.section_header_height();
+    let base_footer = base.section_footer_height();
+    let section_header_height =
+        density.adjust_height(base_header, LIST_DENSITY_MIN_HEIGHT.min(base_header));
+    let section_footer_height =
+        density.adjust_height(base_footer, LIST_DENSITY_MIN_HEIGHT.min(base_footer));
+    ListMetrics::new(
+        ListRowMetrics::new(row_height, base.horizontal_inset(), vertical_inset),
+        ListDividerMetrics::new(base.divider_leading_inset(), base.divider_trailing_inset()),
+        ListTrailingControlMetrics::new(
+            base.move_control_width(),
+            base.delete_control_width(),
+            base.trailing_control_spacing(),
+            base.trailing_control_vertical_inset(),
+        ),
+        ListSectionMetrics::new(section_header_height, section_footer_height),
+    )
+}
+
+/// List layout metrics tailored to `style` and `density`.
+#[must_use]
+pub fn metrics_for_style_and_density(style: ListStyle, density: MaterialDensity) -> ListMetrics {
+    adjust_metrics_for_density(metrics_for_style(style), density)
+}
+
+/// Style-specific layout geometry and separator policy for `style` adjusted for `density`.
+#[must_use]
+pub fn style_metrics_for_density(style: ListStyle, density: MaterialDensity) -> ListStyleMetrics {
+    let mut metrics = style_metrics_for(style);
+    if matches!(supported_style(style), ListStyle::Sidebar) {
+        let row_height = density.adjust_height(LIST_SIDEBAR_ROW_HEIGHT, LIST_DENSITY_MIN_HEIGHT);
+        metrics.corner_radius = row_height * 0.5;
+        metrics.default_min_row_height = Some(row_height);
+    }
+    metrics
+}
+
 /// The look of a list in `spec`.
 ///
 /// - `Automatic` / `Plain`: `surface` rows with `outline` dividers
@@ -246,6 +310,7 @@ pub fn style_metrics_for(style: ListStyle) -> ListStyleMetrics {
 /// error container with a delete glyph.
 pub fn look(spec: ListSpec, env: &Environment) -> ListLook {
     let style = supported_style(spec.style());
+    let density = MaterialDensity::from_env(env);
     let (row_color, row_shape, separator_color): (Color, RowShape, Color) = match style {
         ListStyle::Automatic | ListStyle::Plain => {
             (SurfaceRole.into(), RowShape::Rect, Outline.into())
@@ -261,7 +326,7 @@ pub fn look(spec: ListSpec, env: &Environment) -> ListLook {
         _ => unreachable!("`supported_style` maps every unimplemented variant to a known one"),
     };
     let mut list_look = ListLook::new(
-        metrics_for_style(style),
+        metrics_for_style_and_density(style, density),
         gestures(),
         row_surface(row_color, row_shape, env),
         fill(separator_color, env),
@@ -271,7 +336,7 @@ pub fn look(spec: ListSpec, env: &Environment) -> ListLook {
             delete: delete_control(env),
         },
     )
-    .style_metrics(style_metrics_for(style))
+    .style_metrics(style_metrics_for_density(style, density))
     .lifted_row(lifted_row(env))
     .swipe_background(swipe_background(env));
 

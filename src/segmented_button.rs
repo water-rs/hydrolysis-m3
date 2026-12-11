@@ -24,10 +24,12 @@ use waterui_interaction::interaction::Disabled;
 use crate::color::{OnSecondaryContainer, OnSurface, Outline, SecondaryContainer, Surface};
 use crate::icons::CheckmarkIcon;
 use crate::semantics::{conditional_color, interaction_chrome, label_plain_text};
+use crate::theme::density::MaterialDensity;
 use crate::theme::typography;
 use hydrolysis_style::theme::Corners;
 
 const OUTLINED_SEGMENTED_BUTTON_CONTAINER_HEIGHT: f32 = 40.0;
+const OUTLINED_SEGMENTED_BUTTON_DENSITY_MIN_HEIGHT: f32 = 24.0;
 const OUTLINED_SEGMENTED_BUTTON_CONTAINER_SHAPE: f32 = 20.0;
 const OUTLINED_SEGMENTED_BUTTON_CONTAINER_CLIP_RADIUS: f32 =
     OUTLINED_SEGMENTED_BUTTON_CONTAINER_SHAPE / OUTLINED_SEGMENTED_BUTTON_CONTAINER_HEIGHT;
@@ -124,8 +126,8 @@ impl SegmentedButtonShape {
         self.top_leading == 0.0 && self.bottom_leading == 0.0
     }
 
-    fn interaction_radii(self) -> RoundedRectRadii {
-        let scale = f64::from(OUTLINED_SEGMENTED_BUTTON_CONTAINER_HEIGHT);
+    fn interaction_radii(self, height: f32) -> RoundedRectRadii {
+        let scale = f64::from(height);
         RoundedRectRadii::new(
             f64::from(self.top_leading) * scale,
             f64::from(self.top_trailing) * scale,
@@ -224,6 +226,10 @@ where
             .selected
             .map(|selected| AccessibilityState::new().selected(selected));
         let disabled = Disabled::resolve(env, false);
+        let height = MaterialDensity::from_env(env).adjust_height(
+            OUTLINED_SEGMENTED_BUTTON_CONTAINER_HEIGHT,
+            OUTLINED_SEGMENTED_BUTTON_DENSITY_MIN_HEIGHT,
+        );
 
         segmented_button_view(
             self.label,
@@ -232,6 +238,7 @@ where
             selected_for_view,
             action,
             &disabled,
+            height,
         )
         .a11y_state(accessibility_state)
     }
@@ -275,6 +282,10 @@ where
 {
     fn body(self, env: &Environment) -> impl View {
         let disabled = Disabled::resolve(env, false);
+        let height = MaterialDensity::from_env(env).adjust_height(
+            OUTLINED_SEGMENTED_BUTTON_CONTAINER_HEIGHT,
+            OUTLINED_SEGMENTED_BUTTON_DENSITY_MIN_HEIGHT,
+        );
         hstack(self.content)
             .spacing(0.0)
             .border_with(
@@ -286,7 +297,7 @@ where
                     ),
                     OUTLINED_SEGMENTED_BUTTON_OUTLINE_WIDTH,
                 )
-                .corner_radius(OUTLINED_SEGMENTED_BUTTON_CONTAINER_SHAPE),
+                .corner_radius(height * 0.5),
             )
             .a11y_label(self.accessibility_label)
             .a11y_role(AccessibilityRole::Group)
@@ -317,6 +328,7 @@ fn segmented_button_view<L: LabelKind>(
     selected_state: Binding<bool>,
     action: SharedAction,
     disabled: &Computed<bool>,
+    height: f32,
 ) -> impl View + use<L> {
     let foreground = conditional_color(
         disabled.clone(),
@@ -355,7 +367,7 @@ fn segmented_button_view<L: LabelKind>(
         OUTLINED_SEGMENTED_BUTTON_ICON_SIZE,
         OUTLINED_SEGMENTED_BUTTON_CHECKMARK_LINE_WIDTH,
     )
-    .container_height(OUTLINED_SEGMENTED_BUTTON_CONTAINER_HEIGHT)
+    .container_height(height)
     .opacity(checkmark_opacity);
     let inner = hstack((checkmark, label))
         .spacing(OUTLINED_SEGMENTED_BUTTON_ICON_LABEL_SPACE)
@@ -375,7 +387,7 @@ fn segmented_button_view<L: LabelKind>(
                         Outline,
                     ))
                     .width(OUTLINED_SEGMENTED_BUTTON_OUTLINE_WIDTH)
-                    .height(OUTLINED_SEGMENTED_BUTTON_CONTAINER_HEIGHT),
+                    .height(height),
                 inner,
             ))
             .spacing(0.0),
@@ -386,7 +398,7 @@ fn segmented_button_view<L: LabelKind>(
 
     content
         .min_width(OUTLINED_SEGMENTED_BUTTON_MIN_WIDTH)
-        .height(OUTLINED_SEGMENTED_BUTTON_CONTAINER_HEIGHT)
+        .height(height)
         .background(shape.shape().fill(background))
         .on_tap(move |env: Environment| {
             selected_state.toggle();
@@ -397,7 +409,7 @@ fn segmented_button_view<L: LabelKind>(
         .a11y_children(AccessibilityChildren::ExcludeDescendants)
         .install(interaction_chrome(
             state_layer_color,
-            Corners::from(shape.interaction_radii()),
+            Corners::from(shape.interaction_radii(height)),
         ))
 }
 

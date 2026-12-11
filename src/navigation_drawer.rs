@@ -32,6 +32,7 @@ use crate::elevation::{MaterialElevationLevel, material_elevation};
 use crate::semantics::{
     conditional_color, conditional_font, interaction_chrome_radius, label_plain_text,
 };
+use crate::theme::density::MaterialDensity;
 use crate::theme::{motion, typography};
 
 const NAVIGATION_DRAWER_CONTAINER_WIDTH: f32 = 360.0;
@@ -40,10 +41,8 @@ const NAVIGATION_DRAWER_MODAL_MAX_VIEWPORT_FRACTION: f32 = 0.8;
 /// points; the leading edge sits flush against the viewport edge.
 const NAVIGATION_DRAWER_CONTAINER_SHAPE: f32 = 16.0;
 const NAVIGATION_DRAWER_ITEM_HEIGHT: f32 = 56.0;
-/// `NavigationDrawerItem` active-indicator corners are `CornerFull` — half the
-/// item height — for both the fill (a `Capsule`) and the state layer, which
-/// takes the length in points.
-const NAVIGATION_DRAWER_ITEM_CONTAINER_SHAPE: f32 = NAVIGATION_DRAWER_ITEM_HEIGHT / 2.0;
+/// Minimum density-adjusted height for navigation drawer items.
+const NAVIGATION_DRAWER_DENSITY_MIN_ITEM_HEIGHT: f32 = 36.0;
 const NAVIGATION_DRAWER_ITEM_HORIZONTAL_PADDING: f32 = 16.0;
 const NAVIGATION_DRAWER_ITEM_ICON_SIZE: f32 = 24.0;
 const NAVIGATION_DRAWER_ITEM_ICON_LABEL_SPACE: f32 = 12.0;
@@ -307,8 +306,12 @@ where
     Icon: Clone + View + 'static,
     Action: FnMut(&Environment) -> Result<(), ExtractionError> + 'static,
 {
-    fn body(self, _env: &Environment) -> impl View {
+    fn body(self, env: &Environment) -> impl View {
         let mut action = self.action;
+        let item_height = MaterialDensity::from_env(env).adjust_height(
+            NAVIGATION_DRAWER_ITEM_HEIGHT,
+            NAVIGATION_DRAWER_DENSITY_MIN_ITEM_HEIGHT,
+        );
         let accessibility_label = self.accessibility_label.clone();
         let accessibility_state = self
             .selected
@@ -353,6 +356,7 @@ where
             foreground.into(),
             background.into(),
             label_font,
+            item_height,
         )
         .on_tap(move |env: Environment| {
             action(&env).report_extraction();
@@ -364,7 +368,7 @@ where
         .a11y_children(AccessibilityChildren::ExcludeDescendants)
         .install(interaction_chrome_radius(
             state_layer_color,
-            NAVIGATION_DRAWER_ITEM_CONTAINER_SHAPE,
+            item_height / 2.0,
         ))
     }
 }
@@ -375,6 +379,7 @@ fn drawer_item_content<L: LabelKind>(
     foreground: Color,
     background: Color,
     label_font: waterui_text::font::Font,
+    item_height: f32,
 ) -> impl View {
     waterui_layout::stack::hstack((
         icon.foreground(foreground.clone())
@@ -384,7 +389,7 @@ fn drawer_item_content<L: LabelKind>(
         waterui_layout::spacer::spacer(),
     ))
     .spacing(NAVIGATION_DRAWER_ITEM_ICON_LABEL_SPACE)
-    .height(NAVIGATION_DRAWER_ITEM_HEIGHT)
+    .height(item_height)
     .padding_with(EdgeInsets::new(
         0.0,
         NAVIGATION_DRAWER_ITEM_HORIZONTAL_PADDING,

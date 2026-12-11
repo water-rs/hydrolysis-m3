@@ -26,7 +26,11 @@ use crate::navigation_bar::{
     NAVIGATION_BAR_ACTIVE_INDICATOR_HEIGHT, NAVIGATION_BAR_ACTIVE_INDICATOR_WIDTH,
 };
 use crate::navigation_rail::{COLLAPSED_ACTIVE_INDICATOR_HEIGHT, COLLAPSED_ACTIVE_INDICATOR_WIDTH};
+use crate::theme::density::MaterialDensity;
 use crate::theme::motion;
+
+/// Minimum density-adjusted tab bar height.
+const TABS_DENSITY_MIN_BAR_HEIGHT: f32 = 32.0;
 use hydrolysis_style::draw::kurbo::{Rect, RoundedRect, RoundedRectRadii, Vec2};
 use hydrolysis_style::draw::{Draw as _, Paint, WorkingColor};
 use hydrolysis_style::theme::{
@@ -64,22 +68,32 @@ const HORIZONTAL: TabsMetrics = TabsMetrics {
 /// What a tab item's highlight draws: the pill as a shape, and its paint.
 type Highlight = Custom<TabItem, (Driven<RoundedRect, TabItem>, Driven<Paint, TabItem>)>;
 
+const fn metrics_for_density(base: TabsMetrics, density: MaterialDensity) -> TabsMetrics {
+    TabsMetrics {
+        bar_height: density.adjust_height(base.bar_height, TABS_DENSITY_MIN_BAR_HEIGHT),
+        ..base
+    }
+}
+
 /// The look of a tab container.
 ///
 /// The bar is `surface` over a `surface-variant` divider; the bar switches
 /// to horizontal items at the medium window width class, whose boundary is
 /// the bar's own width, which tracks the window width for a bottom bar.
 pub fn look(env: &Environment) -> TabsLook {
+    let density = MaterialDensity::from_env(env);
+    let vertical = metrics_for_density(VERTICAL, density);
+    let horizontal = metrics_for_density(HORIZONTAL, density);
     let env = env.clone();
     TabsLook::new(
-        VERTICAL,
+        vertical,
         fill(SurfaceColor, &env),
         // md.comp.primary-navigation-tab.divider.color = surface-variant.
         fill(SurfaceVariant, &env),
         motion::chrome(),
         item_chrome,
     )
-    .horizontal(MEDIUM_WINDOW_WIDTH, HORIZONTAL)
+    .horizontal(MEDIUM_WINDOW_WIDTH, horizontal)
     .highlight(move |item| highlight(item, &env))
 }
 
