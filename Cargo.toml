@@ -37,29 +37,29 @@ navigation = ["text-field", "hydrolysis-style/navigation", "dep:waterui-navigati
 
 [dependencies]
 executor-core = { version = "0.7.1", default-features = false, features = ["std"] }
-hydrolysis-style = { version = "0.5.1", default-features = false }
+hydrolysis-style = { version = ">=0.5.1, <0.7", default-features = false }
 material-color-utils = { version = "0.1.3", default-features = false }
 nami = { version = "0.14", default-features = false }
 native-executor = { version = "0.8.0" }
 num-traits = { version = "0.2", default-features = false }
-waterui-accessibility = { version = "0.5.1", default-features = false }
-waterui-animation = { version = "0.5.1", git = "https://github.com/water-rs/waterui", branch = "main", default-features = false }
-waterui-controls = { version = "0.5.1", default-features = false, features = ["snackbar"] }
-waterui-core = { version = "0.5.1", default-features = false }
-waterui-signal = { version = "0.5.1", default-features = false, git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-graphics = { version = "0.5.1", default-features = false }
-waterui-interaction = { version = "0.5.1", default-features = false }
-waterui-layout = { version = "0.5.1", default-features = false }
-waterui-navigation = { version = "0.5.1", default-features = false, optional = true }
-waterui-shape = { version = "0.5.1", default-features = false }
-waterui-text = { version = "0.5.1", default-features = false }
+waterui-accessibility = { version = ">=0.5.1, <0.7", default-features = false }
+waterui-animation = { version = ">=0.5.1, <0.7", git = "https://github.com/water-rs/waterui", branch = "main", default-features = false }
+waterui-controls = { version = ">=0.5.1, <0.7", default-features = false, features = ["snackbar"] }
+waterui-core = { version = ">=0.5.1, <0.7", default-features = false }
+waterui-signal = { version = ">=0.5.1, <0.7", default-features = false, git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-graphics = { version = ">=0.5.1, <0.7", default-features = false }
+waterui-interaction = { version = ">=0.5.1, <0.7", default-features = false }
+waterui-layout = { version = ">=0.5.1, <0.7", default-features = false }
+waterui-navigation = { version = ">=0.5.1, <0.7", default-features = false, optional = true }
+waterui-shape = { version = ">=0.5.1, <0.7", default-features = false }
+waterui-text = { version = ">=0.5.1, <0.7", default-features = false }
 
 [dev-dependencies]
-waterui-form = { version = "0.5.1", default-features = false, features = ["all"] }
-waterui = { version = "0.5.2", default-features = false, features = ["avatar", "calendar", "color-picker", "date-picker", "file-picker", "image", "list", "menu", "multi-date-picker", "navigation", "picker", "secure-field", "slider", "snackbar", "stepper", "table", "text-field", "toggle", "validation"] }
+waterui-form = { version = ">=0.5.1, <0.7", default-features = false, features = ["all"] }
+waterui = { version = ">=0.5.2, <0.7", default-features = false, features = ["avatar", "calendar", "color-picker", "date-picker", "file-picker", "image", "list", "menu", "multi-date-picker", "navigation", "picker", "secure-field", "slider", "snackbar", "stepper", "table", "text-field", "toggle", "validation"] }
 # The tests render through hydrolysis's default Cherenkov painter and
 # `tests/inspect_element.rs` exercises the opt-in `inspector` context-menu entry.
-hydrolysis = { version = "0.3.1", features = ["inspector"] }
+hydrolysis = { version = ">=0.3.1, <0.7", features = ["inspector"] }
 pollster = "1.0"
 # Writes the test portrait the avatar visual acceptance renders. PNG only:
 # the encoder is all these tests need.
@@ -70,9 +70,9 @@ tracing = "0.1"
 # nami 0.12 renamed `Signal::get` to `snapshot`; waterkit consumers of
 # `Subscribed` need the migrated source too.
 waterkit-core = "0.3"
-waterui-inspector-app = "0.5.2"
-waterui-navigation = "0.5.1"
-waterui-testing = "0.5.1"
+waterui-inspector-app = ">=0.5.2, <0.7"
+waterui-navigation = ">=0.5.1, <0.7"
+waterui-testing = ">=0.5.1, <0.7"
 
 [package.metadata.waterui.assets]
 
