@@ -641,6 +641,7 @@ mod tests {
             drag,
             press_point: None,
             velocity: None,
+            overscroll: Vec2::ZERO,
         }
     }
 
