@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0](https://github.com/water-rs/hydrolysis-m3/compare/v0.4.0...v0.5.0) - 2026-12-13
+
+### Other
+
+- *(deps)* keep waterui on git patch for gallery preview
+- *(deps)* [**breaking**] require published hydrolysis-style 0.7.0
+- *(deps)* widen hydrolysis-style range for 0.7.0 bridge
+- *(slider)* adopt SliderDrag per-pointer drag mapping API
+
 ## [0.3.1](https://github.com/water-rs/hydrolysis-m3/compare/v0.3.0...v0.3.1) - 2026-09-21
 
 ### Added
