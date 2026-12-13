@@ -112,8 +112,11 @@ undocumented_unsafe_blocks = "warn"
 multiple_crate_versions = "allow"
 
 [patch.crates-io]
-# Dev-dependency crates not yet published on crates.io at 0.7.0.
+# Dev-dependency and gallery crates kept on `water-rs/waterui` `main`:
+# `hydrolysis` and `waterui-testing` wait on 0.7.0, and `water preview --path gallery`
+# locates the framework workspace checkout through the `waterui` package.
 hydrolysis = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui = { git = "https://github.com/water-rs/waterui", branch = "main" }
 waterui-testing = { git = "https://github.com/water-rs/waterui", branch = "main" }
 
 # Redirect published crates pulled transitively through `hydrolysis` /
@@ -133,7 +136,6 @@ filtrate = "0.3.0"
 filtrate-core = "0.3.0"
 filtrate-derive = "0.2.0"
 hydrolysis-style = "0.7.0"
-waterui = "0.6.0"
 waterui-accessibility = "0.6.0"
 waterui-animation = "0.6.0"
 waterui-apple-menu = "0.6.0"
