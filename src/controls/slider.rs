@@ -9,7 +9,8 @@
 use hydrolysis_style::draw::kurbo::{Circle, Point, Rect, RoundedRect, RoundedRectRadii, Size};
 use hydrolysis_style::draw::{Draw as _, Paint, Shadow, WorkingColor};
 use hydrolysis_style::theme::{
-    Custom, DragMapping, Driven, Inputs, Knob, SliderLayout, SliderLook, SliderSpec, ValueIndicator,
+    Custom, DragMapping, Driven, Inputs, Knob, SliderDrag, SliderLayout, SliderLook, SliderSpec,
+    ValueIndicator,
 };
 use nami::zip::zip;
 use waterui_core::Environment;
@@ -76,12 +77,17 @@ pub fn look(spec: &SliderSpec, env: &Environment) -> SliderLook {
         size: Size::new(SLIDER_HANDLE_WIDTH, f64::from(tokens.handle_height)),
         hit: motion::hit_region(),
     };
-    let mut look = SliderLook::new(layout, knob, DragMapping::Absolute, motion::chrome())
-        .part(inactive_track(&tokens, env))
-        .part(active_track(&tokens, tint.clone(), env))
-        .part(stop_indicator(env))
-        .part(state_layer(&tint, env))
-        .part(handle(&tokens, tint, env));
+    let mut look = SliderLook::new(
+        layout,
+        knob,
+        SliderDrag::uniform(DragMapping::Absolute),
+        motion::chrome(),
+    )
+    .part(inactive_track(&tokens, env))
+    .part(active_track(&tokens, tint.clone(), env))
+    .part(stop_indicator(env))
+    .part(state_layer(&tint, env))
+    .part(handle(&tokens, tint, env));
     if spec.has_value_indicator() {
         look = look.value_indicator(value_indicator(env));
     }
@@ -434,7 +440,7 @@ mod tests {
             let look = look(&spec(size, false), &env());
             assert_eq!(look.layout().row_height, handle_height.max(track_height));
             assert_eq!(look.knob().size, Size::new(4.0, f64::from(handle_height)));
-            assert_eq!(look.get_drag(), DragMapping::Absolute);
+            assert_eq!(look.get_drag(), SliderDrag::uniform(DragMapping::Absolute));
             assert_eq!(look.part_count(), 5);
         }
     }
